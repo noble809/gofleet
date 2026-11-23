@@ -169,13 +169,22 @@ database schema, RLS, storage policies, seed; pricing/format/date libraries.
 - Confirmation page: waits for the webhook, add to calendar (.ics), lookup by reference + email.
 - The in-progress booking survives a reload (sessionStorage, no prices stored).
 
+**Milestone 3 — accounts** ✅
+- Sign up, sign in, sign out, password reset (`/:lang/account/{signup,signin,reset,update-password}`).
+- My bookings (screen 10b): upcoming and past with status, and "Your details" (name, phone, language).
+- Guest bookings join the account: `claim_guest_bookings()` moves bookings made as a guest to the
+  account with the same **verified** email, never from another account.
+- Booking flow: guests get a "Sign in" link on the driver step; signed-in customers get their details
+  filled in. The confirmation page suggests creating an account.
+- e2e: account flows run through the real supabase-js client against a mocked Supabase API
+  (`e2e/*.mock.spec.ts`, Playwright project `supabase-mock`).
+
 **Next**
-1. Accounts: sign up / sign in (and turning a guest's anonymous session into an account), My bookings.
-2. Admin (EN): dashboard, bookings + detail (status, licence check with signed photo URLs),
+1. Admin (EN): dashboard, bookings + detail (status, licence check with signed photo URLs),
    fleet editor, availability timeline, maintenance blocks.
-3. Release expired holds on a schedule (pg_cron) and cancel their PaymentIntents; today they're
+2. Release expired holds on a schedule (pg_cron) and cancel their PaymentIntents; today they're
    released lazily and late payments are refunded.
-4. Real photos and the hero image (car art and hero backdrop are placeholders, DESIGN.md §8).
+3. Real photos and the hero image (car art and hero backdrop are placeholders, DESIGN.md §8).
 
 ### Open questions — what the code assumes for now
 
@@ -184,5 +193,6 @@ Marked `TODO(open-question #N)` in code (PROJECT.md §12):
 #5 extras and protection prices from DESIGN.md (FR prices partly invented) · #6 no customer cancellation yet ·
 #7 only the 3-year licence checkbox, no age rule · #9 guests look up by reference + email ·
 #10 Vite SPA · #12 terms checkbox without linked legal pages.
-Also: Basic protection is pre-selected (a paid upgrade never is); the 25 km delivery radius isn't
+Also: guest bookings are linked to an account by verified email (Supabase's anonymous-to-permanent
+linking needs a two-step verification and doesn't cover existing accounts); Basic protection is pre-selected (a paid upgrade never is); the 25 km delivery radius isn't
 geocoded yet (staff confirm it); a hold expires after 15 minutes.
