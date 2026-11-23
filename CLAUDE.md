@@ -74,6 +74,9 @@ npm run typecheck      # tsc -b --noEmit (translation keys are typed too)
 npm test               # Vitest — unit tests + database tests (migrations in PGlite, no Docker)
 npm run e2e            # Playwright, desktop + mobile, EN + FR (demo mode)
 npm run seed:generate  # rebuild supabase/seed.sql from src/lib/demo-data.ts (never edit seed.sql by hand)
+npm run shared:sync    # copy pricing/dates/format/types into supabase/functions/_shared (after editing them)
+npm run functions:check # type-check the Edge Functions with Deno via npx
+npx supabase functions serve
 npx supabase start     # local Supabase
 npx supabase db reset  # apply migrations + seed
 npx supabase gen types typescript --local > src/types/supabase.ts
