@@ -62,11 +62,12 @@ export async function as<T>(db: PGlite, claims: Claims, fn: (tx: Transaction) =>
 
 export async function createUser(
   db: PGlite,
-  opts: { email?: string; role?: 'customer' | 'staff' | 'admin'; anonymous?: boolean } = {},
+  opts: { email?: string; role?: 'customer' | 'staff' | 'admin'; anonymous?: boolean; confirmed?: boolean } = {},
 ): Promise<string> {
+  const confirmed = opts.confirmed ?? Boolean(opts.email && !opts.anonymous);
   const { rows } = await db.query<{ id: string }>(
-    `insert into auth.users (email, is_anonymous) values ($1, $2) returning id`,
-    [opts.email ?? null, opts.anonymous ?? false],
+    `insert into auth.users (email, is_anonymous, email_confirmed_at) values ($1, $2, case when $3 then now() end) returning id`,
+    [opts.email ?? null, opts.anonymous ?? false, confirmed],
   );
   const id = rows[0]!.id;
   if (opts.role && opts.role !== 'customer') {

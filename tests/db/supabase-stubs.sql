@@ -23,6 +23,7 @@ create table auth.users (
   email text,
   raw_user_meta_data jsonb not null default '{}',
   is_anonymous boolean not null default false,
+  email_confirmed_at timestamptz,
   created_at timestamptz not null default now()
 );
 
