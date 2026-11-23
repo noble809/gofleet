@@ -1,0 +1,48 @@
+{
+  "meta": {
+    "title": "Notre flotte — GoFleet"
+  },
+  "title": "Notre flotte",
+  "summary": {
+    "available_one": "{{count}} voiture disponible",
+    "available_other": "{{count}} voitures disponibles",
+    "all_one": "{{count}} voiture",
+    "all_other": "{{count}} voitures",
+    "chooseDates": "Indiquez vos dates pour ne voir que les voitures libres.",
+    "allBranches": "Toutes nos agences en France",
+    "delivery": "Livraison près de {{branch}}",
+    "edit": "Modifier la recherche",
+    "close": "Fermer la recherche"
+  },
+  "filters": {
+    "title": "Filtres",
+    "toggle": "Filtres",
+    "activeCount_one": "{{count}} actif",
+    "activeCount_other": "{{count}} actifs",
+    "category": "Catégorie",
+    "all": "Toutes",
+    "seats": "Places",
+    "seatsAny": "Toutes",
+    "seatsMin": "{{count}} et +",
+    "transmission": "Boîte de vitesses",
+    "transmissionAny": "Toutes",
+    "maxPrice": "Prix maximum par jour",
+    "maxPriceValue": "Jusqu'à {{price}}",
+    "reset": "Tout réinitialiser",
+    "showResults_one": "Voir {{count}} voiture",
+    "showResults_other": "Voir {{count}} voitures"
+  },
+  "sort": {
+    "label": "Trier par",
+    "priceAsc": "Prix croissant",
+    "priceDesc": "Prix décroissant",
+    "seats": "Nombre de places"
+  },
+  "empty": {
+    "title": "Aucune voiture ne correspond à votre recherche",
+    "bodyFiltered": "Retirez un filtre ou choisissez d'autres dates.",
+    "bodyDates": "Toutes les voitures sont réservées à ces dates. Essayez de les décaler d'un ou deux jours.",
+    "reset": "Réinitialiser les filtres"
+  },
+  "atBranch": "à {{branch}}"
+}

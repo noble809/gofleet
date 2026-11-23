@@ -1,0 +1,40 @@
+import i18n from 'i18next';
+import { initReactI18next } from 'react-i18next';
+import { DEFAULT_LANG, isLang } from '@/lib/locale';
+import type { Lang } from '@/types/domain';
+import enCar from './locales/en/car.json';
+import enCommon from './locales/en/common.json';
+import enFleet from './locales/en/fleet.json';
+import enHome from './locales/en/home.json';
+import frCar from './locales/fr/car.json';
+import frCommon from './locales/fr/common.json';
+import frFleet from './locales/fr/fleet.json';
+import frHome from './locales/fr/home.json';
+
+export const resources = {
+  en: { common: enCommon, home: enHome, fleet: enFleet, car: enCar },
+  fr: { common: frCommon, home: frHome, fleet: frFleet, car: frCar },
+} as const;
+
+export const defaultNS = 'common';
+
+/** The language in the URL prefix (/en/…, /fr/…), used before the router renders. */
+export function langFromPath(pathname: string): Lang {
+  const first = pathname.split('/')[1];
+  return isLang(first) ? first : DEFAULT_LANG;
+}
+
+void i18n.use(initReactI18next).init({
+  resources,
+  lng: typeof window === 'undefined' ? DEFAULT_LANG : langFromPath(window.location.pathname),
+  fallbackLng: DEFAULT_LANG,
+  supportedLngs: ['en', 'fr'],
+  defaultNS,
+  ns: ['common', 'home', 'fleet', 'car'],
+  // Resources are bundled, so language changes are synchronous.
+  initAsync: false,
+  interpolation: { escapeValue: false }, // React escapes already
+  returnNull: false,
+});
+
+export default i18n;

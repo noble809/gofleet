@@ -1,0 +1,91 @@
+{
+  "brand": {
+    "name": "GoFleet",
+    "tagline": "Des voitures premium, prêtes en agence ou livrées à votre porte.",
+    "market": "France"
+  },
+  "a11y": {
+    "skipToContent": "Aller au contenu",
+    "homeLink": "Accueil GoFleet",
+    "mainNav": "Principale",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu"
+  },
+  "nav": {
+    "fleet": "Notre flotte",
+    "locations": "Agences",
+    "delivery": "Livraison",
+    "bookCar": "Réserver"
+  },
+  "locale": {
+    "label": "Langue et devise",
+    "en": "EN · £",
+    "fr": "FR · €",
+    "enLong": "English, prices in pounds",
+    "frLong": "Français, prix en euros"
+  },
+  "theme": {
+    "label": "Thème de couleur",
+    "light": "Clair",
+    "dark": "Sombre",
+    "system": "Système"
+  },
+  "footer": {
+    "rent": "Louer",
+    "branches": "Agences",
+    "england": "Angleterre",
+    "france": "France",
+    "legal": "© {{year}} GoFleet. Entreprise fictive réalisée pour un portfolio : agences, prix et images sont des exemples.",
+    "stripe": "Paiements par Stripe, en mode test. Aucune vraie carte n'est débitée."
+  },
+  "category": {
+    "suv": "SUV",
+    "luxury": "Luxe",
+    "electric": "Électrique",
+    "van": "Van"
+  },
+  "transmission": {
+    "automatic": "Automatique",
+    "manual": "Manuelle"
+  },
+  "fuel": {
+    "petrol": "Essence",
+    "diesel": "Diesel",
+    "hybrid": "Hybride",
+    "electric": "Électrique"
+  },
+  "specs": {
+    "seats_one": "{{count}} place",
+    "seats_other": "{{count}} places",
+    "doors_one": "{{count}} porte",
+    "doors_other": "{{count}} portes",
+    "bags_one": "{{count}} valise",
+    "bags_other": "{{count}} valises",
+    "range": "{{range}} km d'autonomie"
+  },
+  "price": {
+    "perDay": "/ jour",
+    "perDayLong": "par jour",
+    "days_one": "{{count}} jour",
+    "days_other": "{{count}} jours"
+  },
+  "actions": {
+    "viewCar": "Voir la voiture",
+    "viewCarNamed": "Voir {{name}}",
+    "retry": "Réessayer",
+    "searchCars": "Rechercher"
+  },
+  "state": {
+    "loading": "Chargement…",
+    "error": "Un problème est survenu pendant le chargement. Veuillez réessayer."
+  },
+  "demo": {
+    "banner": "Mode démo — voitures d'exemple issues de la flotte intégrée. Connectez Supabase pour activer la disponibilité en direct et la réservation."
+  },
+  "notFound": {
+    "title": "Cette page a pris un mauvais virage",
+    "body": "Nous n'avons pas trouvé la page que vous cherchiez.",
+    "cta": "Retour à l'accueil"
+  },
+  "placeholderArt": "Illustration de la {{name}} (en attendant les photos)"
+}

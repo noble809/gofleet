@@ -1,0 +1,342 @@
+/*
+ * GoFleet design tokens.
+ * Source: Figma variables "GoFleet Color", "GoFleet Space", "GoFleet Theme" and
+ * the text/effect styles (DESIGN.md §2–4, §13). This is the ONLY file allowed to
+ * contain raw colour values.
+ *
+ * Layers:
+ *   1. Primitives  (--color-*)          never used directly by components
+ *   2. Theme       (--bg-*, --text-*…)  semantic, swapped for dark mode
+ *   3. Tailwind    (@theme inline)      maps theme tokens to utility names
+ */
+
+/* ------------------------------------------------------------------ */
+/* 1 + 2. Primitives and light theme                                   */
+/* ------------------------------------------------------------------ */
+:root {
+  color-scheme: light dark;
+
+  /* Primitives — GoFleet Color */
+  --color-ink: #0f1115;
+  --color-ink2: #1a1d23;
+  --color-ink3: #262a32;
+  --color-ivory: #f7f4ee;
+  --color-sand: #eee8dd;
+  --color-white: #ffffff;
+  --color-gold: #b8925a;
+  --color-goldLight: #d9bd8c;
+  --color-goldSoft: #f4ebdc;
+  --color-goldText: #86663a; /* code-only: gold as text on light bg (4.8:1 on ivory) */
+  --color-muted: #6b6f76;
+  --color-mutedLight: #9a9ea5;
+  --color-line: #e4ded3;
+  --color-lineDark: #2e323b;
+  --color-success: #2f7a55;
+  --color-successSoft: #e3f1e9;
+  --color-electric: #3a6b8c;
+  --color-electricSoft: #e2edf4;
+  --color-danger: #b4443a;
+  --color-dangerSoft: #f7e4e1;
+
+  /* Theme — GoFleet Theme / Light */
+  --bg-page: var(--color-ivory);
+  --bg-subtle: var(--color-sand);
+  --bg-surface: var(--color-white);
+  --bg-inverse: var(--color-ink); /* footer, hero bands, admin sidebar: dark in both modes */
+  --bg-inverseSubtle: var(--color-ink2); /* code-only */
+  --bg-inverseRaised: var(--color-ink3); /* code-only: active nav item / cards on inverse */
+  --border-default: var(--color-line);
+  --border-inverse: var(--color-lineDark); /* code-only */
+  --text-primary: var(--color-ink);
+  --text-secondary: var(--color-muted);
+  --text-tertiary: var(--color-mutedLight); /* decorative or large text only */
+  --text-accent: var(--color-goldText); /* code-only: gold text, AA-safe */
+  --text-onInverse: var(--color-white); /* code-only */
+  --text-onInverseSecondary: var(--color-mutedLight); /* code-only */
+  --text-onInverseAccent: var(--color-goldLight); /* code-only: overlines/headings on dark */
+  --action-primary: var(--color-ink);
+  --action-onPrimary: var(--color-ivory);
+  --accent: var(--color-gold); /* fills, borders, icons — never text on light */
+  --accent-light: var(--color-goldLight);
+  --accent-soft: var(--color-goldSoft);
+  --accent-on: var(--color-ink); /* text on gold buttons: ink in both modes */
+  --status-success: var(--color-success);
+  --status-successSoft: var(--color-successSoft);
+  --status-electric: var(--color-electric);
+  --status-electricSoft: var(--color-electricSoft);
+  --status-danger: var(--color-danger);
+  --status-dangerSoft: var(--color-dangerSoft);
+  --data-neutral: var(--color-ink);
+  --focus-ring: var(--color-gold);
+  --hero-overlay-from: rgb(15 17 21 / 0.96); /* ink 96% → 15%, DESIGN.md §8 */
+  --hero-overlay-to: rgb(15 17 21 / 0.15);
+  /* Car visual backdrop: warm studio sand in both modes (DESIGN.md §13) */
+  --visual-from: #f4efe6;
+  --visual-to: #e6ddcd;
+  --visual-car: #2a2e36;
+  --visual-glass: #9fa6b0;
+  --visual-shadow: rgb(15 17 21 / 0.18);
+
+  /* Effect styles */
+  --elevation-card: 0 12px 32px -8px rgb(15 17 21 / 0.08);
+  --elevation-floating: 0 24px 60px -12px rgb(15 17 21 / 0.16);
+
+  /* Spacing — GoFleet Space (Tailwind's 4px scale maps 1:1: p-6 = --space-24) */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --space-96: 96px;
+
+  /* Type families */
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-body: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* ------------------------------------------------------------------ */
+/* Dark theme — GoFleet Theme / Dark                                    */
+/* Applied when the user picks Dark, or when they pick System (no       */
+/* data-theme attribute) and the OS prefers dark.                       */
+/* ------------------------------------------------------------------ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg-page: #0f1115;
+    --bg-subtle: #171a1f;
+    --bg-surface: #1c1f26;
+    --bg-inverse: #07080a;
+    --border-default: #2e323b;
+    --text-primary: #f2eee6;
+    --text-secondary: #a3a7ae;
+    --text-tertiary: #7a7f87;
+    --text-accent: var(--color-gold); /* gold reads at ~6.5:1 on the dark page */
+    --action-primary: #f2eee6;
+    --action-onPrimary: #0f1115;
+    --accent-soft: #2b2519;
+    --status-success: #5dbb8a;
+    --status-successSoft: #16291f;
+    --status-electric: #7fb0d1;
+    --status-electricSoft: #16242e;
+    --status-danger: #e07a6f;
+    --status-dangerSoft: #2e1a18;
+    --data-neutral: #d9d4cb;
+    --elevation-card: none; /* on dark, separate with bg/surface + border */
+    --elevation-floating: none;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg-page: #0f1115;
+  --bg-subtle: #171a1f;
+  --bg-surface: #1c1f26;
+  --bg-inverse: #07080a;
+  --border-default: #2e323b;
+  --text-primary: #f2eee6;
+  --text-secondary: #a3a7ae;
+  --text-tertiary: #7a7f87;
+  --text-accent: var(--color-gold);
+  --action-primary: #f2eee6;
+  --action-onPrimary: #0f1115;
+  --accent-soft: #2b2519;
+  --status-success: #5dbb8a;
+  --status-successSoft: #16291f;
+  --status-electric: #7fb0d1;
+  --status-electricSoft: #16242e;
+  --status-danger: #e07a6f;
+  --status-dangerSoft: #2e1a18;
+  --data-neutral: #d9d4cb;
+  --elevation-card: none;
+  --elevation-floating: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. Tailwind mapping                                                  */
+/* Default palettes are removed so only GoFleet tokens exist as         */
+/* utilities: a raw colour class simply won't compile.                  */
+/* ------------------------------------------------------------------ */
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --shadow-*: initial;
+  --radius-*: initial;
+  --breakpoint-*: initial;
+
+  /* < 640 mobile · 640–1023 tablet (sm:) · ≥ 1024 desktop (lg:) */
+  --breakpoint-sm: 40rem;
+  --breakpoint-lg: 64rem;
+
+  --container-content: 80rem; /* 1280px desktop content width */
+
+  /* Radii (DESIGN.md §4). 8 and 16 are unnamed in Figma: "control" and "card" here. */
+  --radius-sm: 6px;
+  --radius-control: 8px;
+  --radius-md: 12px;
+  --radius-card: 16px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+}
+
+@theme inline {
+  /* Backgrounds */
+  --color-page: var(--bg-page);
+  --color-subtle: var(--bg-subtle);
+  --color-surface: var(--bg-surface);
+  --color-inverse: var(--bg-inverse);
+  --color-inverse-subtle: var(--bg-inverseSubtle);
+  --color-inverse-raised: var(--bg-inverseRaised);
+
+  /* Text */
+  --color-fg: var(--text-primary);
+  --color-fg-secondary: var(--text-secondary);
+  --color-fg-tertiary: var(--text-tertiary);
+  --color-fg-accent: var(--text-accent);
+  --color-fg-inverse: var(--text-onInverse);
+  --color-fg-inverse-secondary: var(--text-onInverseSecondary);
+  --color-fg-inverse-accent: var(--text-onInverseAccent);
+
+  /* Borders */
+  --color-divider: var(--border-default);
+  --color-divider-inverse: var(--border-inverse);
+
+  /* Actions & accent */
+  --color-action: var(--action-primary);
+  --color-on-action: var(--action-onPrimary);
+  --color-accent: var(--accent);
+  --color-accent-light: var(--accent-light);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--accent-on);
+  --color-focus: var(--focus-ring);
+
+  /* Status */
+  --color-status-success: var(--status-success);
+  --color-status-success-soft: var(--status-successSoft);
+  --color-status-electric: var(--status-electric);
+  --color-status-electric-soft: var(--status-electricSoft);
+  --color-status-danger: var(--status-danger);
+  --color-status-danger-soft: var(--status-dangerSoft);
+  --color-data-neutral: var(--data-neutral);
+
+  /* Imagery */
+  --color-hero-from: var(--hero-overlay-from);
+  --color-hero-to: var(--hero-overlay-to);
+  --color-visual-from: var(--visual-from);
+  --color-visual-to: var(--visual-to);
+  --color-visual-car: var(--visual-car);
+  --color-visual-glass: var(--visual-glass);
+  --color-visual-shadow: var(--visual-shadow);
+
+  /* Fonts */
+  --font-serif: var(--font-display);
+  --font-sans: var(--font-body);
+
+  /* Elevation */
+  --shadow-card: var(--elevation-card);
+  --shadow-floating: var(--elevation-floating);
+}
+
+/* ------------------------------------------------------------------ */
+/* Text styles (Figma, DESIGN.md §3). One class = one Figma text style. */
+/* ------------------------------------------------------------------ */
+@utility text-display-xl {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 4.5rem;
+  line-height: 1.05;
+  letter-spacing: -1.5px;
+}
+@utility text-display-l {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 3.25rem;
+  line-height: 1.1;
+  letter-spacing: -1px;
+}
+@utility text-heading-l {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 2.25rem;
+  line-height: 1.15;
+  letter-spacing: -0.5px;
+}
+@utility text-heading-m {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.75rem;
+  line-height: 1.2;
+  letter-spacing: -0.3px;
+}
+@utility text-heading-s {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+@utility text-title {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+@utility text-body-l {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  letter-spacing: 0;
+}
+@utility text-body-m {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+@utility text-body-s {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+@utility text-body-s-medium {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+@utility text-caption {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+@utility text-overline {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+}
+@utility text-price-l {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 2rem;
+  line-height: 1.1;
+  letter-spacing: 0;
+}
+@utility text-button {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  letter-spacing: 0.2px;
+}

@@ -1,0 +1,82 @@
+{
+  "meta": {
+    "title": "GoFleet — Location de voitures premium en France"
+  },
+  "hero": {
+    "overline": "Location de voitures premium · France",
+    "title": "La bonne voiture, prête quand vous l'êtes.",
+    "subtitle": "Réservez une voiture premium en quelques minutes et payez en ligne. Récupérez-la dans l'une de nos agences ou faites-la livrer à votre porte."
+  },
+  "search": {
+    "label": "Trouver une voiture",
+    "mode": "Comment souhaitez-vous récupérer la voiture ?",
+    "collect": "Retrait en agence",
+    "deliver": "Livraison à mon adresse",
+    "branch": "Agence",
+    "deliverFrom": "Livrer près de",
+    "allBranches": "Toutes les agences",
+    "deliveryHelp": "Dans un rayon de {{km}} km autour de l'agence. Vous indiquerez l'adresse lors de la réservation.",
+    "pickup": "Départ",
+    "return": "Retour",
+    "pickupDate": "Date de départ",
+    "pickupTime": "Heure de départ",
+    "returnDate": "Date de retour",
+    "returnTime": "Heure de retour",
+    "category": "Catégorie",
+    "anyCategory": "Toutes catégories",
+    "submit": "Rechercher",
+    "errors": {
+      "past": "Le départ doit être dans le futur.",
+      "order": "Le retour doit être après le départ.",
+      "hours": "Choisissez une heure entre {{opens}} et {{closes}}.",
+      "branchRequired": "Choisissez la zone de livraison."
+    }
+  },
+  "categories": {
+    "overline": "La flotte",
+    "title": "Quatre façons de bien voyager",
+    "suv": "De l'espace, de la hauteur et de l'assurance par tous les temps.",
+    "luxury": "Des berlines de direction pour arriver reposé.",
+    "electric": "Silencieuses, vives et rechargées avant le départ.",
+    "van": "Sept places et de la place pour tous les bagages.",
+    "explore": "Découvrir : {{category}}"
+  },
+  "featured": {
+    "overline": "À la une",
+    "title": "Notre sélection",
+    "all": "Voir toute la flotte"
+  },
+  "how": {
+    "overline": "Comment ça marche",
+    "title": "Réservé en quatre étapes",
+    "step1": {
+      "title": "Dates & lieu",
+      "body": "Choisissez vos dates, puis le retrait en agence ou la livraison."
+    },
+    "step2": {
+      "title": "Options",
+      "body": "Choisissez votre protection et ajoutez un siège enfant, un GPS ou un autre conducteur."
+    },
+    "step3": {
+      "title": "Conducteur & permis",
+      "body": "Indiquez les coordonnées du conducteur et une photo de chaque face du permis."
+    },
+    "step4": {
+      "title": "Paiement sécurisé",
+      "body": "Payez la totalité en ligne avec Stripe. Votre réservation est confirmée immédiatement."
+    }
+  },
+  "delivery": {
+    "overline": "Livraison",
+    "title": "Nous vous apportons la voiture",
+    "body": "Domicile, hôtel ou bureau : nous livrons dans un rayon de {{km}} km autour de chaque agence et vous présentons la voiture sur place. Forfait de {{fee}}.",
+    "cta": "Rechercher avec livraison"
+  },
+  "locations": {
+    "overline": "Agences",
+    "title": "Nos agences en France",
+    "hours": "Ouvert tous les jours de {{opens}} à {{closes}}",
+    "carsAt_one": "{{count}} voiture dans cette agence",
+    "carsAt_other": "{{count}} voitures dans cette agence"
+  }
+}

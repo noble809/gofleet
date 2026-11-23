@@ -1,0 +1,82 @@
+{
+  "meta": {
+    "title": "GoFleet — Premium car rental in England"
+  },
+  "hero": {
+    "overline": "Premium car rental · England",
+    "title": "The right car, ready when you are.",
+    "subtitle": "Book a premium car in minutes and pay online. Collect it at one of our branches, or have it delivered to your door."
+  },
+  "search": {
+    "label": "Find a car",
+    "mode": "How would you like to get the car?",
+    "collect": "Collect at a branch",
+    "deliver": "Deliver to my address",
+    "branch": "Branch",
+    "deliverFrom": "Deliver near",
+    "allBranches": "All branches",
+    "deliveryHelp": "Within {{km}} km of the branch. You'll add the address when you book.",
+    "pickup": "Pick-up",
+    "return": "Return",
+    "pickupDate": "Pick-up date",
+    "pickupTime": "Pick-up time",
+    "returnDate": "Return date",
+    "returnTime": "Return time",
+    "category": "Category",
+    "anyCategory": "Any category",
+    "submit": "Search cars",
+    "errors": {
+      "past": "Pick-up must be in the future.",
+      "order": "Return must be after pick-up.",
+      "hours": "Choose a time between {{opens}} and {{closes}}.",
+      "branchRequired": "Choose the area to deliver to."
+    }
+  },
+  "categories": {
+    "overline": "The fleet",
+    "title": "Four ways to travel well",
+    "suv": "Space, height and all-weather confidence.",
+    "luxury": "Executive saloons for arriving rested.",
+    "electric": "Quiet, quick and charged before you collect.",
+    "van": "Seven seats and room for everyone's luggage.",
+    "explore": "Explore {{category}}"
+  },
+  "featured": {
+    "overline": "Featured",
+    "title": "Hand-picked from the fleet",
+    "all": "See the whole fleet"
+  },
+  "how": {
+    "overline": "How it works",
+    "title": "Booked in four steps",
+    "step1": {
+      "title": "Dates & place",
+      "body": "Pick your dates and collect at a branch, or have the car delivered."
+    },
+    "step2": {
+      "title": "Extras",
+      "body": "Choose your protection and add a child seat, sat nav or another driver."
+    },
+    "step3": {
+      "title": "Driver & licence",
+      "body": "Add the driver's details and a photo of each side of the licence."
+    },
+    "step4": {
+      "title": "Pay securely",
+      "body": "Pay the full amount online with Stripe. Your booking is confirmed straight away."
+    }
+  },
+  "delivery": {
+    "overline": "Delivery",
+    "title": "We bring the car to you",
+    "body": "Home, hotel or office: we deliver within {{km}} km of any branch and walk you through the car on the spot. A flat fee of {{fee}} applies.",
+    "cta": "Search with delivery"
+  },
+  "locations": {
+    "overline": "Locations",
+    "title": "Our branches in England",
+    "hours": "Open daily {{opens}}–{{closes}}",
+    "carsAt_one": "{{count}} car at this branch",
+    "carsAt_other": "{{count}} cars at this branch"
+  }
+}

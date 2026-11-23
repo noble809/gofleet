@@ -1,0 +1,55 @@
+{
+  "breadcrumb": "Fil d'Ariane",
+  "gallery": {
+    "label": "Photos",
+    "exterior": "Extérieur",
+    "interior": "Intérieur",
+    "boot": "Coffre",
+    "dashboard": "Tableau de bord",
+    "view360": "Vue 360°",
+    "comingSoon": "Photos à venir"
+  },
+  "branchLine": "Retrait à {{branch}} ou livraison",
+  "specs": {
+    "title": "Caractéristiques",
+    "category": "Catégorie",
+    "seats": "Places",
+    "doors": "Portes",
+    "luggage": "Bagages",
+    "transmission": "Boîte de vitesses",
+    "fuel": "Énergie",
+    "range": "Autonomie",
+    "year": "Année",
+    "branch": "Agence",
+    "rangeValue": "{{range}} km"
+  },
+  "about": "À propos de cette voiture",
+  "included": {
+    "title": "Inclus dans chaque location",
+    "protection": "Protection essentielle (franchise {{excess}})",
+    "mileage": "250 km par jour",
+    "assistance": "Assistance 24 h/24, 7 j/7",
+    "prepared": "Nettoyée, contrôlée, avec le plein ou chargée"
+  },
+  "booking": {
+    "title": "Réserver cette voiture",
+    "perDay": "par jour",
+    "pickup": "Départ",
+    "return": "Retour",
+    "chooseDates": "Choisissez vos dates pour vérifier la disponibilité.",
+    "checking": "Vérification de la disponibilité…",
+    "available": "Disponible à vos dates",
+    "unavailable": "Déjà réservée à ces dates. Essayez d'autres dates ou une autre voiture.",
+    "rental": "{{days}} × {{price}}",
+    "estimate": "Total location",
+    "extrasLater": "La protection et les options s'ajoutent à l'étape suivante.",
+    "cta": "Continuer la réservation",
+    "editDates": "Modifier les dates",
+    "otherCars": "Voir les voitures disponibles"
+  },
+  "notFound": {
+    "title": "Nous ne trouvons pas cette voiture",
+    "body": "Elle a peut-être été retirée de la flotte.",
+    "cta": "Retour à la flotte"
+  }
+}

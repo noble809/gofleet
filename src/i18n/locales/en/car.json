@@ -1,0 +1,55 @@
+{
+  "breadcrumb": "Breadcrumb",
+  "gallery": {
+    "label": "Photos",
+    "exterior": "Exterior",
+    "interior": "Interior",
+    "boot": "Boot",
+    "dashboard": "Dashboard",
+    "view360": "360° view",
+    "comingSoon": "Photos coming soon"
+  },
+  "branchLine": "Collect at {{branch}} or have it delivered",
+  "specs": {
+    "title": "Specifications",
+    "category": "Category",
+    "seats": "Seats",
+    "doors": "Doors",
+    "luggage": "Luggage",
+    "transmission": "Transmission",
+    "fuel": "Energy",
+    "range": "Range",
+    "year": "Year",
+    "branch": "Branch",
+    "rangeValue": "{{range}} km"
+  },
+  "about": "About this car",
+  "included": {
+    "title": "Included with every rental",
+    "protection": "Basic protection (excess {{excess}})",
+    "mileage": "250 km a day",
+    "assistance": "24/7 roadside assistance",
+    "prepared": "Cleaned, checked and fuelled or charged"
+  },
+  "booking": {
+    "title": "Book this car",
+    "perDay": "per day",
+    "pickup": "Pick-up",
+    "return": "Return",
+    "chooseDates": "Choose your dates to check availability.",
+    "checking": "Checking availability…",
+    "available": "Available for your dates",
+    "unavailable": "Already booked for these dates. Try other dates or another car.",
+    "rental": "{{days}} × {{price}}",
+    "estimate": "Rental total",
+    "extrasLater": "Protection and extras are added in the next step.",
+    "cta": "Continue to booking",
+    "editDates": "Change dates",
+    "otherCars": "See available cars"
+  },
+  "notFound": {
+    "title": "We can't find this car",
+    "body": "It may have been removed from the fleet.",
+    "cta": "Back to the fleet"
+  }
+}

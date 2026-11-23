@@ -1,0 +1,91 @@
+{
+  "brand": {
+    "name": "GoFleet",
+    "tagline": "Premium cars, ready at the branch or delivered to your door.",
+    "market": "England"
+  },
+  "a11y": {
+    "skipToContent": "Skip to content",
+    "homeLink": "GoFleet home",
+    "mainNav": "Main",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "nav": {
+    "fleet": "Our fleet",
+    "locations": "Locations",
+    "delivery": "Delivery",
+    "bookCar": "Book a car"
+  },
+  "locale": {
+    "label": "Language and currency",
+    "en": "EN · £",
+    "fr": "FR · €",
+    "enLong": "English, prices in pounds",
+    "frLong": "Français, prix en euros"
+  },
+  "theme": {
+    "label": "Colour theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "footer": {
+    "rent": "Rent",
+    "branches": "Branches",
+    "england": "England",
+    "france": "France",
+    "legal": "© {{year}} GoFleet. A fictional company built as a portfolio project: branches, prices and images are placeholders.",
+    "stripe": "Payments by Stripe, in test mode. No real cards are charged."
+  },
+  "category": {
+    "suv": "SUV",
+    "luxury": "Luxury",
+    "electric": "Electric",
+    "van": "Van"
+  },
+  "transmission": {
+    "automatic": "Automatic",
+    "manual": "Manual"
+  },
+  "fuel": {
+    "petrol": "Petrol",
+    "diesel": "Diesel",
+    "hybrid": "Hybrid",
+    "electric": "Electric"
+  },
+  "specs": {
+    "seats_one": "{{count}} seat",
+    "seats_other": "{{count}} seats",
+    "doors_one": "{{count}} door",
+    "doors_other": "{{count}} doors",
+    "bags_one": "{{count}} bag",
+    "bags_other": "{{count}} bags",
+    "range": "{{range}} km range"
+  },
+  "price": {
+    "perDay": "/ day",
+    "perDayLong": "per day",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days"
+  },
+  "actions": {
+    "viewCar": "View car",
+    "viewCarNamed": "View {{name}}",
+    "retry": "Try again",
+    "searchCars": "Search cars"
+  },
+  "state": {
+    "loading": "Loading…",
+    "error": "Something went wrong while loading. Please try again."
+  },
+  "demo": {
+    "banner": "Demo mode — showing sample cars from the built-in fleet. Connect Supabase to enable live availability and booking."
+  },
+  "notFound": {
+    "title": "This page took a wrong turn",
+    "body": "We couldn't find the page you were looking for.",
+    "cta": "Back to the home page"
+  },
+  "placeholderArt": "Illustration of the {{name}} (placeholder until photos are added)"
+}

@@ -1,0 +1,48 @@
+{
+  "meta": {
+    "title": "Our fleet — GoFleet"
+  },
+  "title": "Our fleet",
+  "summary": {
+    "available_one": "{{count}} car available",
+    "available_other": "{{count}} cars available",
+    "all_one": "{{count}} car",
+    "all_other": "{{count}} cars",
+    "chooseDates": "Add your dates to see only the cars that are free.",
+    "allBranches": "All branches in England",
+    "delivery": "Delivery near {{branch}}",
+    "edit": "Change search",
+    "close": "Close search"
+  },
+  "filters": {
+    "title": "Filters",
+    "toggle": "Filters",
+    "activeCount_one": "{{count}} active",
+    "activeCount_other": "{{count}} active",
+    "category": "Category",
+    "all": "All",
+    "seats": "Seats",
+    "seatsAny": "Any",
+    "seatsMin": "{{count}}+",
+    "transmission": "Transmission",
+    "transmissionAny": "Any",
+    "maxPrice": "Max price per day",
+    "maxPriceValue": "Up to {{price}}",
+    "reset": "Reset all",
+    "showResults_one": "Show {{count}} car",
+    "showResults_other": "Show {{count}} cars"
+  },
+  "sort": {
+    "label": "Sort by",
+    "priceAsc": "Price: low to high",
+    "priceDesc": "Price: high to low",
+    "seats": "Most seats"
+  },
+  "empty": {
+    "title": "No cars match your search",
+    "bodyFiltered": "Try removing a filter, or choose other dates.",
+    "bodyDates": "Every car is booked for these dates. Try moving them by a day or two.",
+    "reset": "Reset filters"
+  },
+  "atBranch": "at {{branch}}"
+}
