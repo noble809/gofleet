@@ -1,4 +1,4 @@
-import type { Country, Currency, Lang } from '@/types/domain';
+import type { Country, Currency, Lang } from '../types/domain.ts';
 
 /**
  * Each locale fixes language, country (branches) and currency together.

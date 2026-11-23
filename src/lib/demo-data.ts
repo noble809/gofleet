@@ -218,8 +218,8 @@ const extraSeeds: ExtraSeed[] = [
     code: 'protection_full', kind: 'protection', pricing: 'per_day', maxQuantity: 1, isRecommended: true, sortOrder: 3,
     price: { GBP: 24_00, EUR: 28_00 }, excess: { GBP: 0, EUR: 0 },
     nameEn: 'Full', nameFr: 'Intégrale',
-    descriptionEn: 'No excess. Glass, tyres, theft and roadside assistance included.',
-    descriptionFr: 'Sans franchise. Vitres, pneus, vol et assistance incluses.',
+    descriptionEn: 'Glass, tyres, theft and roadside assistance included.',
+    descriptionFr: 'Vitres, pneus, vol et assistance inclus.',
   },
   {
     code: 'child_seat', kind: 'addon', pricing: 'per_day', maxQuantity: 3, isRecommended: false, sortOrder: 10,

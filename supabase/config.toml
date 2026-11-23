@@ -34,5 +34,10 @@ enable_confirmations = false
 [storage]
 file_size_limit = "10MiB"
 
-# TODO(booking milestone): when supabase/functions/stripe-webhook exists, add
-# [functions.stripe-webhook] verify_jwt = false  (Stripe signs requests; no JWT).
+# Called by the browser with the user's session (guests: anonymous session).
+[functions.create-checkout]
+verify_jwt = true
+
+# Called by Stripe: no JWT. The function verifies the Stripe signature instead.
+[functions.stripe-webhook]
+verify_jwt = false

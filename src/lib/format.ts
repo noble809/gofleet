@@ -1,5 +1,5 @@
-import type { Currency, Lang } from '@/types/domain';
-import { LOCALES } from './locale';
+import type { Currency, Lang } from '../types/domain.ts';
+import { LOCALES } from './locale.ts';
 
 /**
  * Formatting at the edge, with Intl only (DESIGN.md §7):
@@ -107,10 +107,35 @@ export function formatMonthYear(date: Date, lang: Lang): string {
   }).format(date);
 }
 
-/** Two-letter weekday labels starting on Monday: ["Mo", "Tu", …] / ["lu", "ma", …]. */
-export function weekdayLabels(lang: Lang, style: 'narrow' | 'short' = 'short'): string[] {
+/** Weekday labels starting on Monday: ["Mon", "Tue", …] / ["lun.", "mar.", …]. */
+export function weekdayLabels(lang: Lang, style: 'narrow' | 'short' | 'long' = 'short'): string[] {
   const locale = LOCALES[lang].intl;
   const f = dateFormat(`wd:${locale}:${style}`, locale, { timeZone: 'UTC', weekday: style });
   // 2024-01-01 was a Monday.
   return Array.from({ length: 7 }, (_, i) => f.format(new Date(Date.UTC(2024, 0, 1 + i))));
+}
+
+/** "Friday 11 December 2026" / "vendredi 11 décembre 2026" for a "YYYY-MM-DD" date (calendar labels). */
+export function formatFullDate(isoDate: string, lang: Lang): string {
+  const locale = LOCALES[lang].intl;
+  const [y, m, d] = isoDate.split('-').map(Number) as [number, number, number];
+  return dateFormat(`fd:${locale}`, locale, {
+    timeZone: 'UTC',
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date(Date.UTC(y, m - 1, d)));
+}
+
+/** "Fri 11 Dec" for a "YYYY-MM-DD" calendar date (no time zone shift). */
+export function formatShortDate(isoDate: string, lang: Lang): string {
+  const locale = LOCALES[lang].intl;
+  const [y, m, d] = isoDate.split('-').map(Number) as [number, number, number];
+  return dateFormat(`sd:${locale}`, locale, {
+    timeZone: 'UTC',
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  }).format(new Date(Date.UTC(y, m - 1, d)));
 }

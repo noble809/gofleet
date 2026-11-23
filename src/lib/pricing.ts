@@ -6,8 +6,8 @@
  * Function runs the same code on prices it loads itself. A total sent by the
  * client is never trusted.
  */
-import type { Currency, ExtraPricing } from '@/types/domain';
-import { wallDaysBetween } from './dates';
+import type { Currency, ExtraPricing } from '../types/domain.ts';
+import { wallDaysBetween } from './dates.ts';
 
 export class PricingError extends Error {
   constructor(message: string) {

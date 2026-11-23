@@ -16,9 +16,13 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
-    "seed:generate": "node scripts/generate-seed.ts"
+    "seed:generate": "node scripts/generate-seed.ts",
+    "shared:sync": "node scripts/sync-shared.ts",
+    "functions:check": "node scripts/check-functions.ts"
   },
   "dependencies": {
+    "@stripe/react-stripe-js": "^7.1.0",
+    "@stripe/stripe-js": "^10.3.0",
     "@supabase/supabase-js": "^2.119.2",
     "i18next": "^27.2.6",
     "lucide-react": "^1.78.0",
@@ -28,7 +32,7 @@
     "react-router": "^8.5.2"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.0",
+    "@electric-sql/pglite": "0.5.17",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/vite": "^4.3.5",
