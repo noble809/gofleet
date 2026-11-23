@@ -4,6 +4,7 @@ import { useParams, useSearchParams } from 'react-router';
 import { InlineStatus } from '@/components/InlineStatus';
 import type { BookingView } from '@/lib/api/bookings';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
+import { CreateAccountPrompt } from '../account/CreateAccountPrompt';
 import { BookingDetails } from './BookingDetails';
 import { BookingLookup } from './BookingLookup';
 import { useBookingPoll } from './useBookingPoll';
@@ -29,6 +30,7 @@ export function ConfirmationPage() {
       {booking === undefined && !poll.error && <div className="h-96 animate-pulse rounded-card bg-subtle" aria-busy="true" />}
       {booking === null && <BookingLookup reference={ref.toUpperCase()} onFound={setLookedUp} />}
       {booking && <BookingDetails booking={booking} stillPending={poll.gaveUp} />}
+      {booking && booking.status !== 'cancelled' && <CreateAccountPrompt email={booking.contactEmail} />}
     </div>
   );
 }

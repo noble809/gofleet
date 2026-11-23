@@ -1,10 +1,13 @@
 import { Mail, Phone, User } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, useNavigate } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { InlineStatus } from '@/components/InlineStatus';
 import { Input } from '@/components/Input';
+import { useAuth } from '@/lib/auth';
 import { isDemoMode } from '@/lib/supabase';
+import { useLang } from '@/i18n/useLang';
+import { useProfile } from '../account/useAccountData';
 import { useBooking, useStepRedirect } from './BookingContext';
 import { fieldId, validateDriverStep, type FieldErrors } from './draft';
 import { DriverFields } from './DriverFields';
@@ -17,6 +20,28 @@ export function DriverStep() {
   const redirect = useStepRedirect('driver');
   const { draft, dispatch, today, stepPath } = useBooking();
   const [errors, setErrors] = useState<FieldErrors>({});
+  const lang = useLang();
+  const { pathname } = useLocation();
+  const auth = useAuth();
+  const signedIn = auth.status === 'signedIn' ? auth.user : null;
+  const profile = useProfile(signedIn?.id ?? null);
+
+  // Customers: fill empty contact fields from their account, once it has loaded.
+  const accountName = profile.data?.fullName || (signedIn?.user_metadata?.full_name as string | undefined) || '';
+  const accountEmail = signedIn?.email ?? '';
+  const accountPhone = profile.data?.phone ?? '';
+  const ready = signedIn !== null && profile.status !== 'loading';
+  useEffect(() => {
+    if (!ready) return;
+    const patch: Partial<typeof draft.contact> = {};
+    if (!draft.contact.name && accountName) patch.name = accountName;
+    if (!draft.contact.email && accountEmail) patch.email = accountEmail;
+    if (!draft.contact.phone && accountPhone) patch.phone = accountPhone;
+    if (Object.keys(patch).length > 0) dispatch({ type: 'contact', patch });
+    // Only when the account data arrives — never overwrite what the customer typed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, accountName, accountEmail, accountPhone]);
+
   if (redirect) return <Navigate to={redirect} replace />;
 
   const error = (key: string) => (errors[key] ? t(errors[key] as 'errors.required') : undefined);
@@ -38,8 +63,19 @@ export function DriverStep() {
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-10">
       <div className="flex flex-col gap-3">
         <h1 className="text-heading-l text-fg">{t('steps.driver')}</h1>
-        {/* TODO(accounts milestone): "Sign in" and "Create an account" options (DESIGN.md §10.3). */}
-        <p className="text-body-m text-fg-secondary">{t('driver.guestIntro')}</p>
+        {signedIn ? (
+          <p className="text-body-m text-fg-secondary">{t('driverStep.signedInAs', { ns: 'account', email: accountEmail })}</p>
+        ) : (
+          <p className="text-body-m text-fg-secondary">
+            {t('driver.guestIntro')} {t('driverStep.haveAccount', { ns: 'account' })}{' '}
+            <Link
+              to={`/${lang}/account/signin?next=${encodeURIComponent(pathname)}`}
+              className="rounded-sm text-body-m font-medium text-fg underline"
+            >
+              {t('driverStep.signIn', { ns: 'account' })}
+            </Link>
+          </p>
+        )}
         {isDemoMode && <InlineStatus tone="info" text={t('driver.demoUploads')} />}
       </div>
 

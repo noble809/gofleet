@@ -8,7 +8,7 @@ import { detectLang } from '@/lib/locale';
 
 /**
  * Customer routes live under /en/… and /fr/… (PROJECT.md §9).
- * Next: /:lang/account/* and the English-only /admin/*.
+ * Next: the English-only /admin/*.
  */
 export const router = createBrowserRouter([
   {
@@ -35,6 +35,20 @@ export const router = createBrowserRouter([
             path: 'checkout',
             lazy: async () => ({ Component: (await import('@/features/booking/CheckoutStep')).CheckoutStep }),
           },
+        ],
+      },
+      {
+        path: 'account',
+        children: [
+          { index: true, element: <Navigate to="bookings" replace /> },
+          { path: 'signin', lazy: async () => ({ Component: (await import('@/features/account/SignInPage')).SignInPage }) },
+          { path: 'signup', lazy: async () => ({ Component: (await import('@/features/account/SignUpPage')).SignUpPage }) },
+          { path: 'reset', lazy: async () => ({ Component: (await import('@/features/account/ResetPasswordPage')).ResetPasswordPage }) },
+          {
+            path: 'update-password',
+            lazy: async () => ({ Component: (await import('@/features/account/UpdatePasswordPage')).UpdatePasswordPage }),
+          },
+          { path: 'bookings', lazy: async () => ({ Component: (await import('@/features/account/MyBookingsPage')).MyBookingsPage }) },
         ],
       },
       {

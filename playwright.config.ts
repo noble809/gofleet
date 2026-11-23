@@ -1,6 +1,16 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 5180;
+const DEMO_PORT = 5180;
+const MOCK_PORT = 5182;
+/** Fake Supabase API answered by e2e/*.mock.spec.ts with page.route(). Nothing listens here. */
+export const MOCK_SUPABASE_URL = 'http://127.0.0.1:54399';
+
+const noKeys = {
+  VITE_SUPABASE_URL: '',
+  VITE_SUPABASE_PUBLISHABLE_KEY: '',
+  VITE_SUPABASE_ANON_KEY: '',
+  VITE_STRIPE_PUBLISHABLE_KEY: '',
+};
 
 export default defineConfig({
   testDir: './e2e',
@@ -9,19 +19,40 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
-    baseURL: `http://localhost:${PORT}`,
     locale: 'en-GB',
     trace: 'on-first-retry',
   },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
-    { name: 'mobile', use: { ...devices['Pixel 7'] } },
+    // Demo mode: no Supabase, catalogue from src/lib/demo-data.ts.
+    {
+      name: 'desktop',
+      testIgnore: /\.mock\.spec\.ts$/,
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, baseURL: `http://localhost:${DEMO_PORT}` },
+    },
+    {
+      name: 'mobile',
+      testIgnore: /\.mock\.spec\.ts$/,
+      use: { ...devices['Pixel 7'], baseURL: `http://localhost:${DEMO_PORT}` },
+    },
+    // Supabase configured, its HTTP API mocked per test: exercises the real supabase-js calls.
+    {
+      name: 'supabase-mock',
+      testMatch: /\.mock\.spec\.ts$/,
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, baseURL: `http://localhost:${MOCK_PORT}` },
+    },
   ],
-  webServer: {
-    // Demo mode: no Supabase env, catalogue from src/lib/demo-data.ts.
-    command: `npx vite --port ${PORT} --strictPort`,
-    url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env.CI,
-    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_PUBLISHABLE_KEY: '', VITE_SUPABASE_ANON_KEY: '', VITE_STRIPE_PUBLISHABLE_KEY: '' },
-  },
+  webServer: [
+    {
+      command: `npx vite --port ${DEMO_PORT} --strictPort`,
+      url: `http://localhost:${DEMO_PORT}`,
+      reuseExistingServer: !process.env.CI,
+      env: noKeys,
+    },
+    {
+      command: `npx vite --port ${MOCK_PORT} --strictPort`,
+      url: `http://localhost:${MOCK_PORT}`,
+      reuseExistingServer: !process.env.CI,
+      env: { ...noKeys, VITE_SUPABASE_URL: MOCK_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_e2e' },
+    },
+  ],
 });

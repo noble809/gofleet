@@ -1,0 +1,107 @@
+{
+  "nav": {
+    "signIn": "Sign in",
+    "myBookings": "My bookings"
+  },
+  "demo": "Accounts need a Supabase project. You're in demo mode, so these forms are for show (see the README).",
+  "side": {
+    "title": "Your bookings, in one place",
+    "body": "Keep track of upcoming rentals, find past receipts and book faster with your details saved.",
+    "points": {
+      "one": "Bookings you made as a guest join your account when the email matches.",
+      "two": "Your details are filled in for you next time.",
+      "three": "Licence photos stay private."
+    }
+  },
+  "signIn": {
+    "meta": "Sign in — GoFleet",
+    "title": "Sign in",
+    "intro": "Welcome back.",
+    "submit": "Sign in",
+    "forgot": "Forgot your password?",
+    "noAccount": "New to GoFleet?",
+    "createAccount": "Create an account"
+  },
+  "signUp": {
+    "meta": "Create an account — GoFleet",
+    "title": "Create an account",
+    "intro": "It takes a minute. You can still book as a guest any time.",
+    "submit": "Create account",
+    "haveAccount": "Already have an account?",
+    "signIn": "Sign in",
+    "checkEmail": "Almost there: we've sent a link to {{email}}. Open it to activate your account."
+  },
+  "reset": {
+    "meta": "Reset your password — GoFleet",
+    "title": "Reset your password",
+    "intro": "Enter your email and we'll send you a link to choose a new password.",
+    "submit": "Send link",
+    "sent": "If an account exists for {{email}}, a reset link is on its way.",
+    "back": "Back to sign in"
+  },
+  "update": {
+    "meta": "Choose a new password — GoFleet",
+    "title": "Choose a new password",
+    "submit": "Save password",
+    "saved": "Password saved. You're signed in.",
+    "noSession": "This link has expired or was already used. Ask for a new one.",
+    "requestNew": "Send a new link"
+  },
+  "fields": {
+    "name": "Full name",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 8 characters.",
+    "newPassword": "New password",
+    "confirm": "Confirm new password",
+    "phone": "Phone",
+    "language": "Preferred language"
+  },
+  "errors": {
+    "required": "This field is required.",
+    "email": "Enter a valid email address.",
+    "passwordLength": "Use at least 8 characters.",
+    "passwordMatch": "The passwords don't match.",
+    "demo": "Not available in demo mode.",
+    "invalidCredentials": "Email or password is incorrect.",
+    "emailTaken": "An account already uses this email. Try signing in.",
+    "weakPassword": "Choose a stronger password.",
+    "emailNotConfirmed": "Please confirm your email first: check your inbox for the link.",
+    "rateLimited": "Too many attempts. Please wait a few minutes.",
+    "generic": "Something went wrong. Please try again."
+  },
+  "bookings": {
+    "meta": "My bookings — GoFleet",
+    "overline": "Your account",
+    "title": "My bookings",
+    "signedInAs": "Signed in as {{email}}",
+    "signOut": "Sign out",
+    "upcoming": "Upcoming",
+    "past": "Past",
+    "noUpcoming": "No upcoming bookings.",
+    "noPast": "No past bookings yet.",
+    "browse": "Find a car",
+    "view": "View booking {{reference}}",
+    "dates": "{{from}} → {{to}}",
+    "deliveredTo": "Delivery to {{address}}",
+    "guestNote": "Booked as a guest? Bookings made with {{email}} appear here automatically."
+  },
+  "profile": {
+    "title": "Your details",
+    "intro": "Used to fill in your next booking.",
+    "save": "Save details",
+    "saved": "Details saved.",
+    "english": "English",
+    "french": "Français"
+  },
+  "prompt": {
+    "title": "Keep your bookings in one place",
+    "body": "Create an account with the email you booked with and this booking will be waiting for you.",
+    "cta": "Create an account"
+  },
+  "driverStep": {
+    "haveAccount": "Have an account?",
+    "signIn": "Sign in to fill in your details",
+    "signedInAs": "Booking as {{email}}."
+  }
+}

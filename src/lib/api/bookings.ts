@@ -17,6 +17,8 @@ export interface BookingView {
   total: number;
   currency: Currency;
   locale: Lang;
+  /** Known for the visitor's own booking (or the email they looked it up with). */
+  contactEmail: string | null;
   car: { make: string; model: string; category: CarCategory };
   branch: { name: string; timezone: string };
 }
@@ -38,6 +40,7 @@ interface OwnRow {
   total_price: number;
   currency: Currency;
   locale: Lang;
+  contact_email: string;
   cars: { make: string; model: string; category: CarCategory };
   branches: { name: string; timezone: string };
 }
@@ -47,7 +50,7 @@ export async function fetchOwnBooking(reference: string): Promise<BookingView | 
   const { data, error } = await supabase
     .from('bookings')
     .select(
-      'reference, status, period, pickup_type, delivery_address, total_price, currency, locale, cars(make, model, category), branches(name, timezone)',
+      'reference, status, period, pickup_type, delivery_address, total_price, currency, locale, contact_email, cars(make, model, category), branches(name, timezone)',
     )
     .eq('reference', reference.toUpperCase())
     .maybeSingle();
@@ -65,6 +68,7 @@ export async function fetchOwnBooking(reference: string): Promise<BookingView | 
     total: row.total_price,
     currency: row.currency,
     locale: row.locale,
+    contactEmail: row.contact_email,
     car: row.cars,
     branch: row.branches,
   };
@@ -102,6 +106,7 @@ export async function findBooking(reference: string, email: string): Promise<Boo
     total: row.total_price,
     currency: row.currency,
     locale: row.locale,
+    contactEmail: email.trim(),
     car: { make: row.car_make, model: row.car_model, category: row.car_category },
     branch: { name: row.branch_name, timezone: row.branch_timezone },
   };

@@ -130,6 +130,7 @@ test('later steps send you back to the first unfinished one', async ({ page }) =
 test('an additional driver adds a second licence form', async ({ page }) => {
   await page.goto(`/en/book/volvo-xc90-manchester/dates?from=${FROM}T10:00&to=${TO}T10:00`);
   await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Extras' })).toBeVisible();
   await page.getByRole('button', { name: 'Add one: Additional driver' }).click();
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByRole('heading', { name: 'Additional driver 1' })).toBeVisible();

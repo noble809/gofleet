@@ -1,0 +1,107 @@
+{
+  "nav": {
+    "signIn": "Se connecter",
+    "myBookings": "Mes réservations"
+  },
+  "demo": "Les comptes nécessitent un projet Supabase. Vous êtes en mode démo : ces formulaires sont présentés à titre d'exemple (voir le README).",
+  "side": {
+    "title": "Toutes vos réservations au même endroit",
+    "body": "Suivez vos locations à venir, retrouvez vos reçus et réservez plus vite grâce à vos informations enregistrées.",
+    "points": {
+      "one": "Les réservations faites en tant qu'invité rejoignent votre compte si l'adresse e-mail correspond.",
+      "two": "Vos coordonnées sont préremplies la prochaine fois.",
+      "three": "Les photos de permis restent privées."
+    }
+  },
+  "signIn": {
+    "meta": "Connexion — GoFleet",
+    "title": "Se connecter",
+    "intro": "Bon retour parmi nous.",
+    "submit": "Se connecter",
+    "forgot": "Mot de passe oublié ?",
+    "noAccount": "Nouveau sur GoFleet ?",
+    "createAccount": "Créer un compte"
+  },
+  "signUp": {
+    "meta": "Créer un compte — GoFleet",
+    "title": "Créer un compte",
+    "intro": "Cela prend une minute. Vous pouvez toujours réserver en tant qu'invité.",
+    "submit": "Créer mon compte",
+    "haveAccount": "Vous avez déjà un compte ?",
+    "signIn": "Se connecter",
+    "checkEmail": "Presque terminé : nous avons envoyé un lien à {{email}}. Ouvrez-le pour activer votre compte."
+  },
+  "reset": {
+    "meta": "Réinitialiser le mot de passe — GoFleet",
+    "title": "Réinitialiser votre mot de passe",
+    "intro": "Saisissez votre adresse e-mail et nous vous enverrons un lien pour choisir un nouveau mot de passe.",
+    "submit": "Envoyer le lien",
+    "sent": "Si un compte existe pour {{email}}, un lien de réinitialisation est en route.",
+    "back": "Retour à la connexion"
+  },
+  "update": {
+    "meta": "Nouveau mot de passe — GoFleet",
+    "title": "Choisir un nouveau mot de passe",
+    "submit": "Enregistrer",
+    "saved": "Mot de passe enregistré. Vous êtes connecté.",
+    "noSession": "Ce lien a expiré ou a déjà été utilisé. Demandez-en un nouveau.",
+    "requestNew": "Envoyer un nouveau lien"
+  },
+  "fields": {
+    "name": "Nom complet",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "passwordHint": "8 caractères minimum.",
+    "newPassword": "Nouveau mot de passe",
+    "confirm": "Confirmer le nouveau mot de passe",
+    "phone": "Téléphone",
+    "language": "Langue préférée"
+  },
+  "errors": {
+    "required": "Ce champ est obligatoire.",
+    "email": "Saisissez une adresse e-mail valide.",
+    "passwordLength": "Utilisez au moins 8 caractères.",
+    "passwordMatch": "Les mots de passe ne correspondent pas.",
+    "demo": "Indisponible en mode démo.",
+    "invalidCredentials": "Adresse e-mail ou mot de passe incorrect.",
+    "emailTaken": "Un compte utilise déjà cette adresse e-mail. Essayez de vous connecter.",
+    "weakPassword": "Choisissez un mot de passe plus robuste.",
+    "emailNotConfirmed": "Confirmez d'abord votre adresse e-mail : le lien se trouve dans votre boîte de réception.",
+    "rateLimited": "Trop de tentatives. Veuillez patienter quelques minutes.",
+    "generic": "Un problème est survenu. Veuillez réessayer."
+  },
+  "bookings": {
+    "meta": "Mes réservations — GoFleet",
+    "overline": "Votre compte",
+    "title": "Mes réservations",
+    "signedInAs": "Connecté en tant que {{email}}",
+    "signOut": "Se déconnecter",
+    "upcoming": "À venir",
+    "past": "Passées",
+    "noUpcoming": "Aucune réservation à venir.",
+    "noPast": "Aucune réservation passée pour l'instant.",
+    "browse": "Trouver une voiture",
+    "view": "Voir la réservation {{reference}}",
+    "dates": "{{from}} → {{to}}",
+    "deliveredTo": "Livraison : {{address}}",
+    "guestNote": "Vous avez réservé en tant qu'invité ? Les réservations faites avec {{email}} apparaissent ici automatiquement."
+  },
+  "profile": {
+    "title": "Vos coordonnées",
+    "intro": "Utilisées pour préremplir votre prochaine réservation.",
+    "save": "Enregistrer",
+    "saved": "Coordonnées enregistrées.",
+    "english": "English",
+    "french": "Français"
+  },
+  "prompt": {
+    "title": "Retrouvez toutes vos réservations",
+    "body": "Créez un compte avec l'adresse e-mail utilisée pour réserver : cette réservation vous y attendra.",
+    "cta": "Créer un compte"
+  },
+  "driverStep": {
+    "haveAccount": "Vous avez un compte ?",
+    "signIn": "Connectez-vous pour préremplir vos coordonnées",
+    "signedInAs": "Réservation au nom de {{email}}."
+  }
+}

@@ -1,7 +1,8 @@
-import { Menu, X } from 'lucide-react';
+import { Menu, UserRound, X } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink } from 'react-router';
+import { useAuth } from '@/lib/auth';
 import { useLang } from '@/i18n/useLang';
 import { ButtonLink } from './ButtonLink';
 import { LanguageSwitch } from './LanguageSwitch';
@@ -12,10 +13,11 @@ interface NavBarProps {
   theme?: 'light' | 'dark';
 }
 
-// TODO: add "Business" and "Sign in" once those pages exist (PROJECT.md §9).
+// TODO: add "Business" once that page exists (PROJECT.md §9).
 export function NavBar({ theme = 'light' }: NavBarProps) {
   const { t } = useTranslation();
   const lang = useLang();
+  const auth = useAuth();
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const dark = theme === 'dark';
@@ -32,6 +34,12 @@ export function NavBar({ theme = 'light' }: NavBarProps) {
     { to: `/${lang}#locations`, label: t('nav.locations') },
     { to: `/${lang}#delivery`, label: t('nav.delivery') },
   ];
+
+  // Guests (anonymous sessions made while booking) still see "Sign in".
+  const account =
+    auth.status === 'signedIn'
+      ? { to: `/${lang}/account/bookings`, label: t('nav.myBookings', { ns: 'account' }) }
+      : { to: `/${lang}/account/signin`, label: t('nav.signIn', { ns: 'account' }) };
 
   const linkClass = dark
     ? 'text-fg-inverse/90 hover:text-fg-inverse'
@@ -58,6 +66,13 @@ export function NavBar({ theme = 'light' }: NavBarProps) {
 
         <div className="hidden items-center gap-4 lg:flex">
           <LanguageSwitch theme={dark ? 'dark' : 'light'} />
+          <NavLink
+            to={account.to}
+            className={`inline-flex min-h-11 items-center gap-2 rounded-sm text-body-s-medium transition-colors ${linkClass}`}
+          >
+            <UserRound aria-hidden className="size-4" strokeWidth={1.75} />
+            {account.label}
+          </NavLink>
           <ButtonLink to={`/${lang}/fleet`} variant={dark ? 'gold' : 'primary'} size="sm">
             {t('nav.bookCar')}
           </ButtonLink>
@@ -91,6 +106,14 @@ export function NavBar({ theme = 'light' }: NavBarProps) {
               </li>
             ))}
           </ul>
+          <NavLink
+            to={account.to}
+            className="flex min-h-11 items-center gap-2 rounded-control text-title text-fg"
+            onClick={() => setOpen(false)}
+          >
+            <UserRound aria-hidden className="size-5" strokeWidth={1.75} />
+            {account.label}
+          </NavLink>
           <LanguageSwitch className="self-start" />
           <ButtonLink to={`/${lang}/fleet`} variant="gold" fullWidth onClick={() => setOpen(false)}>
             {t('nav.bookCar')}
