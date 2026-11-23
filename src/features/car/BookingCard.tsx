@@ -148,7 +148,6 @@ export function BookingCard({ car }: BookingCardProps) {
         </dl>
       )}
 
-      {/* TODO(booking milestone): /:lang/book/:car/dates is the next screen to build. */}
       <ButtonLink
         to={`/${lang}/book/${car.slug}/dates?${bookingQuery}`}
         variant="gold"

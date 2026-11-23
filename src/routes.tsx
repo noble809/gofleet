@@ -8,8 +8,7 @@ import { detectLang } from '@/lib/locale';
 
 /**
  * Customer routes live under /en/… and /fr/… (PROJECT.md §9).
- * Next: /:lang/book/:car/{dates,extras,driver,checkout}, /:lang/booking/:ref,
- * /:lang/account/*, and the English-only /admin/*.
+ * Next: /:lang/account/* and the English-only /admin/*.
  */
 export const router = createBrowserRouter([
   {
@@ -23,6 +22,25 @@ export const router = createBrowserRouter([
       { index: true, element: <HomePage /> },
       { path: 'fleet', element: <FleetPage /> },
       { path: 'fleet/:slug', element: <CarDetailPage /> },
+      // Booking routes load on demand, so browsing doesn't download Stripe.
+      {
+        path: 'book/:slug',
+        lazy: async () => ({ Component: (await import('@/features/booking/BookingLayout')).BookingLayout }),
+        children: [
+          { index: true, element: <Navigate to="dates" replace /> },
+          { path: 'dates', lazy: async () => ({ Component: (await import('@/features/booking/DatesStep')).DatesStep }) },
+          { path: 'extras', lazy: async () => ({ Component: (await import('@/features/booking/ExtrasStep')).ExtrasStep }) },
+          { path: 'driver', lazy: async () => ({ Component: (await import('@/features/booking/DriverStep')).DriverStep }) },
+          {
+            path: 'checkout',
+            lazy: async () => ({ Component: (await import('@/features/booking/CheckoutStep')).CheckoutStep }),
+          },
+        ],
+      },
+      {
+        path: 'booking/:ref',
+        lazy: async () => ({ Component: (await import('@/features/booking/ConfirmationPage')).ConfirmationPage }),
+      },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

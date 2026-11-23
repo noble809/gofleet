@@ -87,5 +87,13 @@
     "body": "We couldn't find the page you were looking for.",
     "cta": "Back to the home page"
   },
-  "placeholderArt": "Illustration of the {{name}} (placeholder until photos are added)"
+  "placeholderArt": "Illustration of the {{name}} (placeholder until photos are added)",
+  "status": {
+    "pending": "Awaiting payment",
+    "confirmed": "Confirmed",
+    "out_for_delivery": "Out for delivery",
+    "picked_up": "On rent",
+    "returned": "Returned",
+    "cancelled": "Cancelled"
+  }
 }

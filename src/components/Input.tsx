@@ -2,7 +2,7 @@ import { AlertCircle } from 'lucide-react';
 import { useId, type InputHTMLAttributes, type ReactNode } from 'react';
 import { fieldControlClasses } from './fieldStyles';
 
-export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> {
+export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label: ReactNode;
   /** Error text: shown with an icon, linked with aria-describedby, sets aria-invalid. */
   error?: string;
@@ -11,8 +11,9 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   hideLabel?: boolean;
 }
 
-export function Input({ label, error, hint, icon, hideLabel, className = '', ...props }: InputProps) {
-  const id = useId();
+export function Input({ label, error, hint, icon, hideLabel, className = '', id: idProp, ...props }: InputProps) {
+  const autoId = useId();
+  const id = idProp ?? autoId;
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
   const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(' ') || undefined;

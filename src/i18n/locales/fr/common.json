@@ -87,5 +87,13 @@
     "body": "Nous n'avons pas trouvé la page que vous cherchiez.",
     "cta": "Retour à l'accueil"
   },
-  "placeholderArt": "Illustration de la {{name}} (en attendant les photos)"
+  "placeholderArt": "Illustration de la {{name}} (en attendant les photos)",
+  "status": {
+    "pending": "En attente de paiement",
+    "confirmed": "Confirmée",
+    "out_for_delivery": "En livraison",
+    "picked_up": "En location",
+    "returned": "Restituée",
+    "cancelled": "Annulée"
+  }
 }

@@ -2,7 +2,7 @@ import { AlertCircle, ChevronDown } from 'lucide-react';
 import { useId, type ReactNode, type SelectHTMLAttributes } from 'react';
 import { fieldControlClasses } from './fieldStyles';
 
-export interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'id'> {
+export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   label: ReactNode;
   error?: string;
   hint?: ReactNode;
@@ -10,8 +10,9 @@ export interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement
   hideLabel?: boolean;
 }
 
-export function Select({ label, error, hint, icon, hideLabel, className = '', children, ...props }: SelectProps) {
-  const id = useId();
+export function Select({ label, error, hint, icon, hideLabel, className = '', children, id: idProp, ...props }: SelectProps) {
+  const autoId = useId();
+  const id = idProp ?? autoId;
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
   const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(' ') || undefined;
