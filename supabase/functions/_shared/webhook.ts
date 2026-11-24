@@ -18,6 +18,8 @@ export interface PaymentIntentLike {
   currency: string;
   latest_charge?: string | { id: string } | null;
   metadata?: Record<string, string>;
+  /** Set on cancelled intents; "abandoned" is what release-holds uses for expired holds. */
+  cancellation_reason?: string | null;
 }
 
 export interface StripeEventLike {
@@ -73,8 +75,11 @@ async function route(event: StripeEventLike, deps: WebhookDeps): Promise<Webhook
   switch (event.type) {
     case 'payment_intent.succeeded':
       return succeeded(intent, bookingId, deps);
-    case 'payment_intent.canceled':
-      return (await deps.cancelBooking(bookingId, 'payment_cancelled')) ? 'cancelled' : 'ignored';
+    case 'payment_intent.canceled': {
+      // Usually release-holds got there first and this changes nothing.
+      const reason = intent.cancellation_reason === 'abandoned' ? 'hold_expired' : 'payment_cancelled';
+      return (await deps.cancelBooking(bookingId, reason)) ? 'cancelled' : 'ignored';
+    }
     case 'payment_intent.payment_failed':
       // The customer can retry with another card while the hold lasts.
       return 'payment_failed';

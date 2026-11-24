@@ -41,3 +41,7 @@ verify_jwt = true
 # Called by Stripe: no JWT. The function verifies the Stripe signature instead.
 [functions.stripe-webhook]
 verify_jwt = false
+
+# Called every minute by pg_cron (pg_net): no JWT. The function checks CRON_SECRET instead.
+[functions.release-holds]
+verify_jwt = false

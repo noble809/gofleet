@@ -14,8 +14,9 @@ import {
 } from '../../supabase/functions/_shared/checkout.ts';
 import type { Currency } from '../../supabase/functions/_shared/domain.ts';
 import { confirmationEmail } from '../../supabase/functions/_shared/email.ts';
+import { isAuthorized, releaseExpiredHolds, type HoldReleaseDeps } from '../../supabase/functions/_shared/holds.ts';
 import { handleStripeEvent, type StripeEventLike, type WebhookDeps } from '../../supabase/functions/_shared/webhook.ts';
-import { createTestDb, createUser, SEED } from './harness';
+import { as, createTestDb, createUser, SEED } from './harness';
 
 const YEAR = new Date().getUTCFullYear() + 2;
 const wall = (day: number, time = '10:00') => `${YEAR}-01-${String(day).padStart(2, '0')}T${time}`;
@@ -37,10 +38,16 @@ const stripe = {
   intents: new Map<string, FakeIntent>(),
   refunds: new Set<string>(),
   failNext: false,
+  /** PaymentIntent status; absent = still waiting for the customer. */
+  status: new Map<string, string>(),
+  /** Intents whose cancel call fails (network, outage). */
+  cancelFails: new Set<string>(),
   reset() {
     this.intents.clear();
     this.refunds.clear();
     this.failNext = false;
+    this.status.clear();
+    this.cancelFails.clear();
   },
 };
 
@@ -175,6 +182,36 @@ const webhookDeps: WebhookDeps = {
     confirmedEmails.push(id);
   },
 };
+
+const holdDeps: HoldReleaseDeps = {
+  async expiredHolds(limit) {
+    const { rows } = await asService(() =>
+      db.query<{ id: string; stripe_payment_intent_id: string | null }>(
+        `select id, stripe_payment_intent_id from public.bookings
+         where status = 'pending' and hold_expires_at <= now() order by hold_expires_at limit $1`,
+        [limit],
+      ),
+    );
+    return rows.map((r) => ({ id: r.id, paymentIntentId: r.stripe_payment_intent_id }));
+  },
+  async cancelPaymentIntent(id) {
+    if (stripe.cancelFails.has(id)) throw new Error('Stripe is down');
+    const current = stripe.status.get(id);
+    // Like Stripe: a paid or processing intent can't be cancelled; report where it stands.
+    if (current === 'succeeded' || current === 'processing' || current === 'canceled') return current;
+    stripe.status.set(id, 'canceled');
+    return 'canceled';
+  },
+  async releaseHold(id) {
+    const { rows } = await asService(() => db.query<{ ok: boolean }>(`select public.release_hold_if_expired($1) as ok`, [id]));
+    return rows[0]!.ok;
+  },
+};
+
+const expire = (bookingId: string) =>
+  db.query(`update public.bookings set hold_expires_at = now() - interval '1 minute' where id = $1`, [bookingId]);
+const intentOf = async (bookingId: string) =>
+  (await db.query<{ pi: string }>(`select stripe_payment_intent_id as pi from public.bookings where id = $1`, [bookingId])).rows[0]!.pi;
 
 // ---------------------------------------------------------------------------
 // Requests
@@ -399,7 +436,19 @@ describe('stripe-webhook', () => {
     const intent = stripe.intents.get([...stripe.intents.keys()][0]!)!;
     const event: StripeEventLike = { id: 'evt_cancel', type: 'payment_intent.canceled', data: { object: intent } };
     expect(await handleStripeEvent(event, webhookDeps)).toBe('cancelled');
-    expect((await bookingRow(result.bookingId)).status).toBe('cancelled');
+    expect(await bookingRow(result.bookingId)).toMatchObject({ status: 'cancelled', cancelled_reason: 'payment_cancelled' });
+  });
+
+  it('records an intent cancelled as "abandoned" (by release-holds) as an expired hold', async () => {
+    const result = await createCheckout(guest, request(guest), checkoutDeps);
+    const intent = stripe.intents.get([...stripe.intents.keys()][0]!)!;
+    const event: StripeEventLike = {
+      id: 'evt_abandoned',
+      type: 'payment_intent.canceled',
+      data: { object: { ...intent, cancellation_reason: 'abandoned' } },
+    };
+    expect(await handleStripeEvent(event, webhookDeps)).toBe('cancelled');
+    expect(await bookingRow(result.bookingId)).toMatchObject({ status: 'cancelled', cancelled_reason: 'hold_expired' });
   });
 
   it('leaves the booking pending after a failed card so the customer can retry', async () => {
@@ -413,6 +462,108 @@ describe('stripe-webhook', () => {
   it('ignores payments that are not GoFleet bookings', async () => {
     const event = succeededEvent({ id: 'pi_other', amount: 100, currency: 'gbp', metadata: {} });
     expect(await handleStripeEvent(event, webhookDeps)).toBe('ignored');
+  });
+});
+
+describe('release-holds (scheduled every minute)', () => {
+  it('cancels the PaymentIntent, then releases the expired hold — once', async () => {
+    const result = await createCheckout(guest, request(guest), checkoutDeps);
+    const pi = await intentOf(result.bookingId);
+    await expire(result.bookingId);
+
+    expect(await releaseExpiredHolds(holdDeps)).toEqual({ released: 1, paying: 0, failed: 0 });
+    expect(stripe.status.get(pi)).toBe('canceled');
+    expect(await bookingRow(result.bookingId)).toMatchObject({ status: 'cancelled', cancelled_reason: 'hold_expired' });
+
+    // Stripe's payment_intent.canceled event then changes nothing; neither does the next run.
+    const event: StripeEventLike = {
+      id: 'evt_after_release',
+      type: 'payment_intent.canceled',
+      data: { object: { ...stripe.intents.get(pi)!, cancellation_reason: 'abandoned' } },
+    };
+    expect(await handleStripeEvent(event, webhookDeps)).toBe('ignored');
+    expect(await releaseExpiredHolds(holdDeps)).toEqual({ released: 0, paying: 0, failed: 0 });
+  });
+
+  it('leaves holds alone until they expire', async () => {
+    const result = await createCheckout(guest, request(guest), checkoutDeps);
+    expect(await releaseExpiredHolds(holdDeps)).toEqual({ released: 0, paying: 0, failed: 0 });
+    expect((await bookingRow(result.bookingId)).status).toBe('pending');
+    expect(stripe.status.get(await intentOf(result.bookingId))).toBeUndefined();
+  });
+
+  it('a payment made at the last second is confirmed by the webhook, not refunded', async () => {
+    const result = await createCheckout(guest, request(guest), checkoutDeps);
+    const pi = await intentOf(result.bookingId);
+    stripe.status.set(pi, 'succeeded'); // paid just before the hold ran out…
+    await expire(result.bookingId); // …and the job runs before the webhook arrives
+
+    expect(await releaseExpiredHolds(holdDeps)).toEqual({ released: 0, paying: 1, failed: 0 });
+    expect((await bookingRow(result.bookingId)).status).toBe('pending');
+
+    expect(await handleStripeEvent(succeededEvent(stripe.intents.get(pi)!), webhookDeps)).toBe('confirmed');
+    expect(stripe.refunds.size).toBe(0);
+  });
+
+  it('releases a hold that never got a PaymentIntent', async () => {
+    const result = await createCheckout(guest, request(guest), checkoutDeps);
+    await db.query(`update public.bookings set stripe_payment_intent_id = null where id = $1`, [result.bookingId]);
+    await expire(result.bookingId);
+    expect(await releaseExpiredHolds(holdDeps)).toEqual({ released: 1, paying: 0, failed: 0 });
+    expect((await bookingRow(result.bookingId)).status).toBe('cancelled');
+  });
+
+  it('a Stripe error on one hold does not stop the others; the next run retries it', async () => {
+    const first = await createCheckout(guest, request(guest), checkoutDeps);
+    const second = await createCheckout(other, request(other, { pickup: wall(20), return: wall(24) }), checkoutDeps);
+    await expire(first.bookingId);
+    await expire(second.bookingId);
+    stripe.cancelFails.add(await intentOf(first.bookingId));
+
+    expect(await releaseExpiredHolds(holdDeps)).toEqual({ released: 1, paying: 0, failed: 1 });
+    expect((await bookingRow(first.bookingId)).status).toBe('pending');
+    expect((await bookingRow(second.bookingId)).status).toBe('cancelled');
+
+    stripe.cancelFails.clear();
+    expect(await releaseExpiredHolds(holdDeps)).toEqual({ released: 1, paying: 0, failed: 0 });
+    expect((await bookingRow(first.bookingId)).status).toBe('cancelled');
+  });
+
+  it('never releases a hold that is no longer expired or pending', async () => {
+    const result = await createCheckout(guest, request(guest), checkoutDeps);
+    const release = () => asService(() => db.query<{ ok: boolean }>(`select public.release_hold_if_expired($1) as ok`, [result.bookingId]));
+    expect((await release()).rows[0]!.ok).toBe(false); // not expired yet
+
+    await expire(result.bookingId);
+    expect(await handleStripeEvent(succeededEvent(stripe.intents.get(await intentOf(result.bookingId))!), webhookDeps)).toBe('confirmed');
+    expect((await release()).rows[0]!.ok).toBe(false); // paid meanwhile
+    expect((await bookingRow(result.bookingId)).status).toBe('confirmed');
+  });
+
+  it('without Vault and pg_net (as in this test database) the job releases holds in the database', async () => {
+    const result = await createCheckout(guest, request(guest), checkoutDeps);
+    await expire(result.bookingId);
+    const { rows } = await db.query<{ mode: string }>(`select public.run_hold_release() as mode`);
+    expect(rows[0]!.mode).toBe('database');
+    expect(await bookingRow(result.bookingId)).toMatchObject({ status: 'cancelled', cancelled_reason: 'hold_expired' });
+  });
+
+  it('only the server can run the release functions', async () => {
+    for (const claims of [{ role: 'anon' }, { role: 'authenticated', sub: guest }] as const) {
+      await expect(as(db, claims, (tx) => tx.query(`select public.run_hold_release()`))).rejects.toMatchObject({ code: '42501' });
+      await expect(
+        as(db, claims, (tx) => tx.query(`select public.release_hold_if_expired('00000000-0000-4000-8000-000000000000')`)),
+      ).rejects.toMatchObject({ code: '42501' });
+    }
+  });
+
+  it('accepts only the scheduler\'s shared secret', () => {
+    expect(isAuthorized('Bearer s3cret-value', 's3cret-value')).toBe(true);
+    expect(isAuthorized('Bearer s3cret-valuX', 's3cret-value')).toBe(false);
+    expect(isAuthorized('Bearer s3cret-value ', 's3cret-value')).toBe(false);
+    expect(isAuthorized('s3cret-value', 's3cret-value')).toBe(false);
+    expect(isAuthorized(null, 's3cret-value')).toBe(false);
+    expect(isAuthorized('Bearer ', '')).toBe(false); // no secret configured: nobody gets in
   });
 });
 

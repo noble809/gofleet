@@ -17,7 +17,7 @@ try {
   cpSync(source, dir, { recursive: true });
   const result = spawnSync(
     'npx',
-    ['-y', 'deno@2.9.6', 'check', 'create-checkout/index.ts', 'stripe-webhook/index.ts'],
+    ['-y', 'deno@2.9.6', 'check', 'create-checkout/index.ts', 'stripe-webhook/index.ts', 'release-holds/index.ts'],
     { cwd: dir, stdio: 'inherit' },
   );
   process.exitCode = result.status ?? 1;
