@@ -4,7 +4,7 @@
  * - Anyone else: reference + email through the find_booking() RPC.
  *   TODO(open-question #9): a signed email link may replace reference + email.
  */
-import type { BookingStatus, CarCategory, Currency, Lang, PickupType } from '@/types/domain';
+import type { BookingStatus, CarCategory, Currency, Lang, PickupType, RefundStatus } from '@/types/domain';
 import { supabase } from '../supabase';
 
 export interface BookingView {
@@ -21,6 +21,9 @@ export interface BookingView {
   contactEmail: string | null;
   car: { make: string; model: string; category: CarCategory };
   branch: { name: string; timezone: string };
+  /** After a staff cancellation of a paid booking. */
+  refundStatus: RefundStatus | null;
+  refundedAt: Date | null;
 }
 
 /** PostgREST returns tstzrange as text: ["2026-12-11 10:00:00+00","2026-12-15 10:00:00+00") */
@@ -41,6 +44,8 @@ interface OwnRow {
   currency: Currency;
   locale: Lang;
   contact_email: string;
+  refund_status: RefundStatus | null;
+  refunded_at: string | null;
   cars: { make: string; model: string; category: CarCategory };
   branches: { name: string; timezone: string };
 }
@@ -50,7 +55,7 @@ export async function fetchOwnBooking(reference: string): Promise<BookingView | 
   const { data, error } = await supabase
     .from('bookings')
     .select(
-      'reference, status, period, pickup_type, delivery_address, total_price, currency, locale, contact_email, cars(make, model, category), branches(name, timezone)',
+      'reference, status, period, pickup_type, delivery_address, total_price, currency, locale, contact_email, refund_status, refunded_at, cars(make, model, category), branches(name, timezone)',
     )
     .eq('reference', reference.toUpperCase())
     .maybeSingle();
@@ -71,6 +76,8 @@ export async function fetchOwnBooking(reference: string): Promise<BookingView | 
     contactEmail: row.contact_email,
     car: row.cars,
     branch: row.branches,
+    refundStatus: row.refund_status,
+    refundedAt: row.refunded_at ? new Date(row.refunded_at) : null,
   };
 }
 
@@ -88,6 +95,8 @@ interface FoundRow {
   car_category: CarCategory;
   branch_name: string;
   branch_timezone: string;
+  refund_status: RefundStatus | null;
+  refunded_at: string | null;
 }
 
 export async function findBooking(reference: string, email: string): Promise<BookingView | null> {
@@ -109,5 +118,7 @@ export async function findBooking(reference: string, email: string): Promise<Boo
     contactEmail: email.trim(),
     car: { make: row.car_make, model: row.car_model, category: row.car_category },
     branch: { name: row.branch_name, timezone: row.branch_timezone },
+    refundStatus: row.refund_status,
+    refundedAt: row.refunded_at ? new Date(row.refunded_at) : null,
   };
 }

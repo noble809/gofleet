@@ -84,7 +84,8 @@
     "view": "Voir la réservation {{reference}}",
     "dates": "{{from}} → {{to}}",
     "deliveredTo": "Livraison : {{address}}",
-    "guestNote": "Vous avez réservé en tant qu'invité ? Les réservations faites avec {{email}} apparaissent ici automatiquement."
+    "guestNote": "Vous avez réservé en tant qu'invité ? Les réservations faites avec {{email}} apparaissent ici automatiquement.",
+    "refunded": "Remboursé intégralement"
   },
   "profile": {
     "title": "Vos coordonnées",

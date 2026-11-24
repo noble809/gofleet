@@ -160,7 +160,10 @@
     "deliveredTo": "Livraison : {{address}}",
     "addToCalendar": "Ajouter au calendrier",
     "calendarNote": "Réservation GoFleet {{reference}}. Munissez-vous du permis de chaque conducteur.",
-    "paid": "Payé"
+    "paid": "Payé",
+    "cancelledRefunded": "Nous vous avons intégralement remboursé {{amount}} le {{date}}. Le remboursement arrive généralement sur votre carte sous 5 à 10 jours ouvrés.",
+    "cancelledRefundDue": "Votre remboursement intégral de {{amount}} est en cours de traitement.",
+    "refunded": "Remboursé"
   },
   "lookup": {
     "title": "Retrouver votre réservation",

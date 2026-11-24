@@ -84,7 +84,8 @@
     "view": "View booking {{reference}}",
     "dates": "{{from}} → {{to}}",
     "deliveredTo": "Delivery to {{address}}",
-    "guestNote": "Booked as a guest? Bookings made with {{email}} appear here automatically."
+    "guestNote": "Booked as a guest? Bookings made with {{email}} appear here automatically.",
+    "refunded": "Refunded in full"
   },
   "profile": {
     "title": "Your details",

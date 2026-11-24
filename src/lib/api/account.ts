@@ -4,7 +4,7 @@
  * verified email are claimed into the account by claim_guest_bookings() in the database.
  */
 import { isAuthError } from '@supabase/supabase-js';
-import type { BookingStatus, CarCategory, Currency, Lang, PickupType } from '@/types/domain';
+import type { BookingStatus, CarCategory, Currency, Lang, PickupType, RefundStatus } from '@/types/domain';
 import { supabase } from '../supabase';
 import { parseRange } from './bookings';
 
@@ -141,6 +141,7 @@ export interface MyBooking {
   currency: Currency;
   car: { make: string; model: string; category: CarCategory; slug: string };
   branch: { name: string; timezone: string };
+  refundStatus: RefundStatus | null;
 }
 
 interface Row {
@@ -151,6 +152,7 @@ interface Row {
   delivery_address: string | null;
   total_price: number;
   currency: Currency;
+  refund_status: RefundStatus | null;
   cars: { make: string; model: string; category: CarCategory; slug: string };
   branches: { name: string; timezone: string };
 }
@@ -158,8 +160,11 @@ interface Row {
 export async function fetchMyBookings(): Promise<MyBooking[]> {
   const { data, error } = await client()
     .from('bookings')
-    .select('reference, status, period, pickup_type, delivery_address, total_price, currency, cars(make, model, category, slug), branches(name, timezone)')
-    .neq('status', 'pending')
+    .select(
+      'reference, status, period, pickup_type, delivery_address, total_price, currency, refund_status, cars(make, model, category, slug), branches(name, timezone)',
+    )
+    // Real bookings only: holds that were never paid (expired, replaced, abandoned) aren't bookings.
+    .not('paid_at', 'is', null)
     .order('created_at', { ascending: false });
   if (error) throw error;
   return (data as unknown as Row[]).map((r) => {
@@ -175,6 +180,7 @@ export async function fetchMyBookings(): Promise<MyBooking[]> {
       currency: r.currency,
       car: r.cars,
       branch: r.branches,
+      refundStatus: r.refund_status,
     };
   });
 }

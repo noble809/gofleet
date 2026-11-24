@@ -55,6 +55,22 @@ export const BOOKINGS = [
     branches: { name: "London King's Cross", timezone: 'Europe/London' },
   },
   {
+    // Cancelled by staff, refunded in full (open question #6).
+    reference: 'GF-MAN-30303',
+    status: 'cancelled',
+    period: `["${future(30)}","${future(32)}")`,
+    pickup_type: 'branch',
+    delivery_address: null,
+    total_price: 330_00,
+    currency: 'GBP',
+    locale: 'en',
+    contact_email: 'ada@example.com',
+    refund_status: 'refunded',
+    refunded_at: '2026-11-20T09:30:00Z',
+    cars: { make: 'Porsche', model: 'Taycan', category: 'electric', slug: 'porsche-taycan-manchester' },
+    branches: { name: 'Manchester Piccadilly', timezone: 'Europe/London' },
+  },
+  {
     reference: 'GF-LHR-10001',
     status: 'returned',
     period: `["${future(-40)}","${future(-37)}")`,
@@ -117,9 +133,13 @@ export async function mockSupabase(page: Page, options: MockOptions = {}): Promi
         return route.fulfill(
           json(200, [{ full_name: 'Ada Lovelace', phone: '+44 20 7946 0000', preferred_locale: 'en', role: options.role ?? 'customer' }]),
         );
-      case '/rest/v1/bookings':
+      case '/rest/v1/bookings': {
         // BOOKINGS is shaped for My bookings; the admin reads other columns, so it gets none.
-        return route.fulfill(json(200, options.role && options.role !== 'customer' ? [] : BOOKINGS));
+        if (options.role && options.role !== 'customer') return route.fulfill(json(200, []));
+        // One booking by reference (the booking page), like PostgREST's reference=eq.X.
+        const ref = url.searchParams.get('reference')?.replace(/^eq\./, '');
+        return route.fulfill(json(200, ref ? BOOKINGS.filter((b) => b.reference === ref) : BOOKINGS));
+      }
       default:
         // Catalogue reads on other pages: an empty list is enough here.
         return route.fulfill(json(method === 'GET' ? 200 : 404, method === 'GET' ? [] : {}));

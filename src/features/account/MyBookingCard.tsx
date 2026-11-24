@@ -47,7 +47,10 @@ export function MyBookingCard({ booking }: { booking: MyBooking }) {
         <p className="text-caption tracking-wide text-fg-secondary">{booking.reference}</p>
       </div>
       <div className="col-span-2 flex items-center justify-between gap-4 border-t border-divider pt-3 sm:border-0 sm:pt-0 sm:flex-col sm:items-end">
-        <span className="text-title text-fg">{formatPrice(booking.total, booking.currency, lang, { exact: true })}</span>
+        <span className="flex flex-col sm:items-end">
+          <span className="text-title text-fg">{formatPrice(booking.total, booking.currency, lang, { exact: true })}</span>
+          {booking.refundStatus === 'refunded' && <span className="text-caption text-fg-secondary">{t('bookings.refunded')}</span>}
+        </span>
         <ChevronRight aria-hidden className="size-5 text-fg-secondary transition-transform group-hover:translate-x-0.5" strokeWidth={1.75} />
       </div>
     </article>

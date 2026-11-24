@@ -6,7 +6,7 @@ import { CarVisual } from '@/components/CarVisual';
 import { StatusBadge } from '@/components/StatusBadge';
 import type { BookingView } from '@/lib/api/bookings';
 import { carName } from '@/lib/car';
-import { formatDateTime, formatPrice } from '@/lib/format';
+import { formatDateTime, formatLongDate, formatPrice } from '@/lib/format';
 import { buildIcs } from '@/lib/ics';
 import { useLang } from '@/i18n/useLang';
 
@@ -42,9 +42,18 @@ export function BookingDetails({ booking, stillPending = false }: BookingDetails
     URL.revokeObjectURL(url);
   }
 
+  const amount = formatPrice(booking.total, booking.currency, lang, { exact: true });
+  function cancelledBody() {
+    if (booking.refundStatus === 'refunded' && booking.refundedAt) {
+      return t('confirmation.cancelledRefunded', { amount, date: formatLongDate(booking.refundedAt, lang, tz) });
+    }
+    if (booking.refundStatus === 'due') return t('confirmation.cancelledRefundDue', { amount });
+    return t('confirmation.cancelledBody');
+  }
+
   const heading = {
     pending: { Icon: Loader2, tone: 'text-fg-accent', spin: true, title: t('confirmation.pendingTitle'), body: stillPending ? t('confirmation.pendingSlow') : t('confirmation.pendingBody') },
-    cancelled: { Icon: XCircle, tone: 'text-status-danger', spin: false, title: t('confirmation.cancelledTitle'), body: t('confirmation.cancelledBody') },
+    cancelled: { Icon: XCircle, tone: 'text-status-danger', spin: false, title: t('confirmation.cancelledTitle'), body: cancelledBody() },
   }[booking.status as 'pending' | 'cancelled'] ?? {
     Icon: CheckCircle2,
     tone: 'text-status-success',
@@ -54,6 +63,7 @@ export function BookingDetails({ booking, stillPending = false }: BookingDetails
   };
 
   const confirmed = booking.status !== 'pending' && booking.status !== 'cancelled';
+  const cancelled = booking.status === 'cancelled';
 
   return (
     <div className="flex flex-col gap-10">
@@ -70,28 +80,33 @@ export function BookingDetails({ booking, stillPending = false }: BookingDetails
       </header>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_400px]">
-        <section aria-labelledby="next-steps" className="flex flex-col gap-5">
-          <h2 id="next-steps" className="text-heading-m text-fg">
-            {t('confirmation.nextTitle')}
-          </h2>
-          <ol className="flex flex-col gap-4">
-            {[
-              { Icon: Mail, text: t('confirmation.nextEmail') },
-              { Icon: IdCard, text: t('confirmation.nextLicence') },
-              {
-                Icon: booking.pickupType === 'delivery' ? MapPin : Clock3,
-                text:
-                  booking.pickupType === 'delivery'
-                    ? t('confirmation.nextDelivery', { time: formatDateTime(booking.pickupAt, lang, tz) })
-                    : t('confirmation.nextCollect', { branch: booking.branch.name, time: formatDateTime(booking.pickupAt, lang, tz) }),
-              },
-            ].map(({ Icon, text }, i) => (
-              <li key={i} className="flex items-start gap-3 rounded-card border border-divider bg-surface p-4 text-body-m text-fg">
-                <Icon aria-hidden className="mt-0.5 size-5 shrink-0 text-accent" strokeWidth={1.75} />
-                {text}
-              </li>
-            ))}
-          </ol>
+        <section aria-labelledby={cancelled ? undefined : 'next-steps'} className="flex flex-col gap-5">
+          {/* A cancelled booking has no next steps (licence, pick-up…). */}
+          {!cancelled && (
+            <>
+              <h2 id="next-steps" className="text-heading-m text-fg">
+                {t('confirmation.nextTitle')}
+              </h2>
+              <ol className="flex flex-col gap-4">
+                {[
+                  { Icon: Mail, text: t('confirmation.nextEmail') },
+                  { Icon: IdCard, text: t('confirmation.nextLicence') },
+                  {
+                    Icon: booking.pickupType === 'delivery' ? MapPin : Clock3,
+                    text:
+                      booking.pickupType === 'delivery'
+                        ? t('confirmation.nextDelivery', { time: formatDateTime(booking.pickupAt, lang, tz) })
+                        : t('confirmation.nextCollect', { branch: booking.branch.name, time: formatDateTime(booking.pickupAt, lang, tz) }),
+                  },
+                ].map(({ Icon, text }, i) => (
+                  <li key={i} className="flex items-start gap-3 rounded-card border border-divider bg-surface p-4 text-body-m text-fg">
+                    <Icon aria-hidden className="mt-0.5 size-5 shrink-0 text-accent" strokeWidth={1.75} />
+                    {text}
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
           <div className="flex flex-wrap gap-3">
             {confirmed && (
               <Button variant="secondary" onClick={addToCalendar}>
@@ -122,8 +137,10 @@ export function BookingDetails({ booking, stillPending = false }: BookingDetails
             ))}
           </dl>
           <div className="flex items-baseline justify-between gap-4 border-t border-divider pt-4">
-            <span className="text-title text-fg">{confirmed ? t('confirmation.paid') : t('summary.total')}</span>
-            <span className="text-price-l text-fg">{formatPrice(booking.total, booking.currency, lang, { exact: true })}</span>
+            <span className="text-title text-fg">
+              {confirmed ? t('confirmation.paid') : booking.refundStatus === 'refunded' ? t('confirmation.refunded') : t('summary.total')}
+            </span>
+            <span className="text-price-l text-fg">{amount}</span>
           </div>
         </aside>
       </div>

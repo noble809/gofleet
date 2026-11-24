@@ -52,6 +52,7 @@ describe('splitBookings', () => {
     currency: 'GBP',
     car: { make: 'BMW', model: 'X5', category: 'suv', slug: 'bmw-x5-heathrow' },
     branch: { name: 'London Heathrow', timezone: 'Europe/London' },
+    refundStatus: null,
   });
   const now = new Date('2026-12-01T12:00:00Z');
 

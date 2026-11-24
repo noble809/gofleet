@@ -160,7 +160,10 @@
     "deliveredTo": "Delivery to {{address}}",
     "addToCalendar": "Add to calendar",
     "calendarNote": "GoFleet booking {{reference}}. Bring every driver's licence.",
-    "paid": "Paid"
+    "paid": "Paid",
+    "cancelledRefunded": "We refunded {{amount}} in full on {{date}}. It usually reaches your card within 5 to 10 working days.",
+    "cancelledRefundDue": "Your full refund of {{amount}} is being processed.",
+    "refunded": "Refunded"
   },
   "lookup": {
     "title": "Find your booking",
