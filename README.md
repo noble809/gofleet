@@ -144,7 +144,8 @@ with small stand-ins for Supabase's `auth`/`storage` schemas and API roles. They
 ## Stack
 
 React 19 · Vite 8 · TypeScript (strict) · React Router 8 · Tailwind CSS 4 · react-i18next ·
-Supabase (Postgres, Auth, RLS, Storage, Edge Functions) · Stripe (test mode) · lucide-react.
+Supabase (Postgres, Auth, RLS, Storage, Edge Functions) · Stripe (test mode) · lucide-react ·
+Leaflet + react-leaflet with OpenStreetMap tiles (branch map).
 
 `// TODO(open-question #10)`: Vite SPA chosen over Next.js for now (PROJECT.md §12).
 
@@ -251,6 +252,13 @@ confirmed rather than refunded.
 **Cancellation notice** ✅ — the customer gets a cancellation email (EN/FR) with the refund;
 My bookings and the booking page show it. My bookings lists paid bookings only (holds that were
 never paid aren't bookings).
+
+**Locations map** ✅ — the home page's Locations section (screen 13) has an interactive map
+next to the branch cards: a pin per branch, its delivery radius as a dashed circle, a popup with
+the address and a link to the cars there, and "Show on map" on each card. Leaflet loads only when
+the section scrolls near the screen. Tiles are OpenStreetMap's (no key, attribution shown); a real
+launch should switch to a commercial tile provider. Visitors' browsers fetch tiles from OSM, so
+the privacy page (not written yet) should mention it.
 
 **Next**
 1. Customers and Branches screens (18–19): designed, but beyond PROJECT.md's v1 staff features.

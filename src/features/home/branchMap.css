@@ -1,0 +1,132 @@
+/*
+ * Leaflet restyled with GoFleet theme tokens, so the map follows light and dark mode.
+ * leaflet.css hard-codes white controls, blue links and Helvetica, and it isn't in a cascade
+ * layer, so it beats Tailwind utilities. These rules aren't layered either and win by
+ * coming later with equal or higher specificity. Tokens only: no raw colours here.
+ */
+
+.gf-map.leaflet-container {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+}
+
+/* One OpenStreetMap tile set, toned to the theme (muted in light, inverted in dark). */
+.gf-map .leaflet-tile-pane {
+  filter: var(--map-tiles-filter);
+}
+
+/* Delivery areas: dashed outline, so they don't rely on colour alone (DESIGN.md §11). */
+.gf-map path.gf-delivery-area {
+  fill: var(--accent);
+  fill-opacity: 0.08;
+  /* text/accent: the darker gold in light mode, so the outline keeps 3:1 against the map. */
+  stroke: var(--text-accent);
+  stroke-opacity: 1;
+  stroke-width: 2;
+  stroke-dasharray: 4 6;
+}
+
+/* Branch pins: a 44×44 hit area around a small gold dot. */
+.gf-map .gf-pin {
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-pill);
+}
+.gf-map .gf-pin__dot {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  border: 3px solid var(--bg-surface);
+  box-shadow: 0 0 0 1px var(--text-primary);
+  transition: transform 150ms;
+}
+.gf-map .gf-pin:hover .gf-pin__dot,
+.gf-map .gf-pin:focus-visible .gf-pin__dot {
+  transform: scale(1.2);
+}
+.gf-map .gf-pin:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -6px;
+}
+
+/* Zoom buttons: 44×44 touch targets. */
+.gf-map .leaflet-bar {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  box-shadow: var(--elevation-card);
+  overflow: hidden;
+}
+.gf-map .leaflet-bar a {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  line-height: 44px;
+  font-size: 1.25rem;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-default);
+  border-radius: 0;
+}
+.gf-map .leaflet-bar a:last-child {
+  border-bottom: none;
+}
+.gf-map .leaflet-bar a:hover {
+  background-color: var(--bg-subtle);
+}
+.gf-map .leaflet-bar a:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+.gf-map .leaflet-bar a.leaflet-disabled {
+  background-color: var(--bg-surface);
+  color: var(--text-tertiary);
+}
+
+.gf-map .leaflet-control-attribution {
+  background: color-mix(in srgb, var(--bg-surface) 88%, transparent);
+  color: var(--text-secondary);
+  font-size: 0.6875rem;
+}
+.gf-map .leaflet-control-attribution a {
+  color: var(--text-primary);
+}
+
+/* Popups */
+.gf-map .leaflet-popup-content-wrapper,
+.gf-map .leaflet-popup-tip {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--elevation-floating);
+}
+.gf-map .leaflet-popup-content-wrapper {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+.gf-map .leaflet-popup-content {
+  margin: var(--space-16) var(--space-48) var(--space-12) var(--space-16);
+  min-width: 12rem;
+  font-size: inherit;
+  line-height: inherit;
+}
+.gf-map .leaflet-popup-content p {
+  margin: 0;
+}
+.gf-map .leaflet-popup-content a {
+  color: var(--text-primary);
+}
+.gf-map a.leaflet-popup-close-button {
+  width: 44px;
+  height: 44px;
+  font: 1.25rem/44px var(--font-body);
+  color: var(--text-secondary);
+}
+.gf-map a.leaflet-popup-close-button:hover {
+  color: var(--text-primary);
+}
+.gf-map a.leaflet-popup-close-button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -6px;
+}

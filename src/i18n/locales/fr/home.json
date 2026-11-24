@@ -77,6 +77,15 @@
     "title": "Nos agences en France",
     "hours": "Ouvert tous les jours de {{opens}} à {{closes}}",
     "carsAt_one": "{{count}} voiture dans cette agence",
-    "carsAt_other": "{{count}} voitures dans cette agence"
+    "carsAt_other": "{{count}} voitures dans cette agence",
+    "showOnMap": "Voir sur la carte",
+    "mapLabel": "Carte des agences",
+    "mapLegend": "Les cercles en pointillés indiquent la zone de livraison.",
+    "mapUnavailable": "La carte n’a pas pu se charger. Toutes nos agences sont listées ici.",
+    "deliveryWithin": "Livraison dans un rayon de {{km}} km",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "closePopup": "Fermer",
+    "mapAttribution": "&copy; les contributeurs d’<a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>"
   }
 }

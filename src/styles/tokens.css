@@ -76,6 +76,8 @@
   --visual-car: #2a2e36;
   --visual-glass: #9fa6b0;
   --visual-shadow: rgb(15 17 21 / 0.18);
+  /* Branch map: OpenStreetMap tiles toned down to sit with ivory and gold. */
+  --map-tiles-filter: grayscale(0.85) sepia(0.12) contrast(0.92) brightness(1.04);
 
   /* Effect styles */
   --elevation-card: 0 12px 32px -8px rgb(15 17 21 / 0.08);
@@ -123,6 +125,7 @@
     --status-danger: #e07a6f;
     --status-dangerSoft: #2e1a18;
     --data-neutral: #d9d4cb;
+    --map-tiles-filter: invert(1) hue-rotate(180deg) grayscale(0.9) brightness(0.82) contrast(0.88);
     --elevation-card: none; /* on dark, separate with bg/surface + border */
     --elevation-floating: none;
   }
@@ -148,6 +151,7 @@
   --status-danger: #e07a6f;
   --status-dangerSoft: #2e1a18;
   --data-neutral: #d9d4cb;
+  --map-tiles-filter: invert(1) hue-rotate(180deg) grayscale(0.9) brightness(0.82) contrast(0.88);
   --elevation-card: none;
   --elevation-floating: none;
 }

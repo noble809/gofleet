@@ -170,6 +170,7 @@ Patterns built from these components (not separate Figma components yet):
 - **Calendar range picker:** weeks start on Monday. Start and end dates are ink circles, and the days in between have a goldSoft band.
 - **Upload zone:** a dashed border while empty. After upload it turns successSoft with the file name. Used for the front and back of the licence.
 - **Status badge:** see §2.
+- **Branch map (home → Locations, screen 13):** OpenStreetMap tiles toned with the `--map-tiles-filter` theme token (muted in light, inverted in dark). Gold pins with a surface ring and a 44 px hit area; each branch's delivery radius as a dashed `text/accent` circle with a legend below the map. Popups and zoom buttons use surface, border and text tokens. The cards beside it hold the same information, so the map is never the only way to find a branch.
 - **Availability timeline (admin):** one lane per car and one column per day, with bars for Booked (goldLight), On rent (ink) and Maintenance (danger). Today's column is highlighted.
 
 ### Icons

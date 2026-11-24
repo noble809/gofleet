@@ -77,6 +77,15 @@
     "title": "Our branches in England",
     "hours": "Open daily {{opens}}–{{closes}}",
     "carsAt_one": "{{count}} car at this branch",
-    "carsAt_other": "{{count}} cars at this branch"
+    "carsAt_other": "{{count}} cars at this branch",
+    "showOnMap": "Show on map",
+    "mapLabel": "Branch map",
+    "mapLegend": "Dashed circles show where we deliver.",
+    "mapUnavailable": "The map couldn’t load. Every branch is listed here.",
+    "deliveryWithin": "Delivery within {{km}} km",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "closePopup": "Close",
+    "mapAttribution": "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> contributors"
   }
 }

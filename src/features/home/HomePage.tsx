@@ -1,4 +1,5 @@
-import { ArrowRight, Clock, MapPin } from 'lucide-react';
+import { ArrowRight, Clock, LocateFixed, MapPin } from 'lucide-react';
+import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { ButtonLink } from '@/components/ButtonLink';
@@ -6,12 +7,14 @@ import { CarCard } from '@/components/CarCard';
 import { CarVisual } from '@/components/CarVisual';
 import { formatPrice } from '@/lib/format';
 import { LOCALES } from '@/lib/locale';
+import type { MapFocus } from '@/lib/map';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
 import { useLang } from '@/i18n/useLang';
 import { useAvailableCars } from '../fleet/useAvailableCars';
 import { CATEGORIES } from '../search/searchParams';
 import { SearchPanel } from '../search/SearchPanel';
 import { useBranches } from '../search/useBranches';
+import { LazyBranchMap } from './LazyBranchMap';
 
 const STEPS = ['step1', 'step2', 'step3', 'step4'] as const;
 
@@ -25,6 +28,20 @@ export function HomePage() {
   const branches = useBranches(market.country);
   const featured = [...(cars.data ?? [])].sort((a, b) => b.dailyPrice - a.dailyPrice).slice(0, 3);
   const deliveryBranch = branches.data?.[0];
+  const carCounts = useMemo(() => {
+    if (!cars.data) return undefined;
+    const counts = new Map<string, number>();
+    for (const car of cars.data) counts.set(car.branchId, (counts.get(car.branchId) ?? 0) + 1);
+    return counts;
+  }, [cars.data]);
+  const [mapFocus, setMapFocus] = useState<MapFocus | null>(null);
+  // The page stays mounted when EN ⇄ FR switches market: drop a "Show on map" from the other one.
+  const [focusMarket, setFocusMarket] = useState(market.country);
+  if (focusMarket !== market.country) {
+    setFocusMarket(market.country);
+    setMapFocus(null);
+  }
+  const idPrefix = useId();
 
   return (
     <>
@@ -159,33 +176,59 @@ export function HomePage() {
             {t('locations.title')}
           </h2>
         </header>
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {branches.data?.map((branch) => {
-            const count = cars.data?.filter((c) => c.branchId === branch.id).length;
-            return (
-              <li key={branch.id} className="flex flex-col gap-3 rounded-card border border-divider bg-surface p-6">
-                <h3 className="text-heading-s text-fg">{branch.name}</h3>
-                <p className="flex items-start gap-2 text-body-s text-fg-secondary">
-                  <MapPin aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" strokeWidth={1.75} />
-                  {branch.addressLine}, {branch.postcode} {branch.city}
-                </p>
-                <p className="flex items-center gap-2 text-body-s text-fg-secondary">
-                  <Clock aria-hidden className="size-4 shrink-0 text-accent" strokeWidth={1.75} />
-                  {t('locations.hours', { opens: branch.opensAt, closes: branch.closesAt })}
-                </p>
-                {count !== undefined && (
-                  <Link
-                    to={`/${lang}/fleet?branch=${branch.slug}`}
-                    className="mt-auto inline-flex items-center gap-1.5 pt-2 text-body-s-medium text-fg hover:underline"
-                  >
-                    {t('locations.carsAt', { count })}
-                    <ArrowRight aria-hidden className="size-4" strokeWidth={1.75} />
-                  </Link>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        <div className="grid gap-8 lg:grid-cols-12">
+          {branches.data && branches.data.length > 0 && (
+            <LazyBranchMap
+              // A fresh map per market, so it opens framed on that country's branches.
+              key={market.country}
+              branches={branches.data}
+              carCounts={carCounts}
+              focus={mapFocus}
+              className="lg:col-span-7"
+            />
+          )}
+          <ul className="grid gap-4 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
+            {branches.data?.map((branch) => {
+              const count = carCounts?.get(branch.id);
+              const headingId = `${idPrefix}-${branch.code}`;
+              return (
+                <li key={branch.id} className="flex flex-col gap-3 rounded-card border border-divider bg-surface p-6">
+                  <h3 id={headingId} className="text-heading-s text-fg">
+                    {branch.name}
+                  </h3>
+                  <p className="flex items-start gap-2 text-body-s text-fg-secondary">
+                    <MapPin aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" strokeWidth={1.75} />
+                    {branch.addressLine}, {branch.postcode} {branch.city}
+                  </p>
+                  <p className="flex items-center gap-2 text-body-s text-fg-secondary">
+                    <Clock aria-hidden className="size-4 shrink-0 text-accent" strokeWidth={1.75} />
+                    {t('locations.hours', { opens: branch.opensAt, closes: branch.closesAt })}
+                  </p>
+                  <div className="mt-auto flex flex-wrap items-center gap-x-6 pt-1">
+                    {count !== undefined && (
+                      <Link
+                        to={`/${lang}/fleet?branch=${branch.slug}`}
+                        className="inline-flex min-h-11 items-center gap-1.5 text-body-s-medium text-fg hover:underline"
+                      >
+                        {t('locations.carsAt', { count })}
+                        <ArrowRight aria-hidden className="size-4" strokeWidth={1.75} />
+                      </Link>
+                    )}
+                    <button
+                      type="button"
+                      aria-describedby={headingId}
+                      onClick={() => setMapFocus((prev) => ({ branchId: branch.id, seq: (prev?.seq ?? 0) + 1 }))}
+                      className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-sm text-body-s-medium text-fg-secondary hover:text-fg"
+                    >
+                      <LocateFixed aria-hidden className="size-4" strokeWidth={1.75} />
+                      {t('locations.showOnMap')}
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </section>
     </>
   );

@@ -56,3 +56,39 @@ test('unknown pages show a 404', async ({ page }) => {
   await page.goto('/de');
   await expect(page.getByRole('heading', { name: 'This page took a wrong turn' })).toBeVisible();
 });
+
+test.describe('locations map', () => {
+  // Keep the tests off the tile server: pins, circles and popups don't need the basemap.
+  test.beforeEach(async ({ page }) => {
+    await page.route('https://tile.openstreetmap.org/**', (route) => route.abort());
+  });
+
+  test('pins every English branch and opens one from its card', async ({ page }) => {
+    await page.goto('/en');
+    const map = page.getByRole('figure', { name: 'Branch map' });
+    await map.scrollIntoViewIfNeeded();
+    await expect(map.locator('.gf-pin')).toHaveCount(3);
+    await expect(map.getByRole('button', { name: "London King's Cross" })).toBeVisible();
+
+    const card = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Manchester Piccadilly' }) });
+    await card.getByRole('button', { name: 'Show on map' }).click();
+    const popup = map.locator('.leaflet-popup');
+    await expect(popup).toContainText('Manchester Piccadilly');
+    await expect(popup).toContainText(/Delivery within \d+ km/);
+    await expect(popup.getByRole('button', { name: 'Close' })).toBeVisible();
+
+    await popup.getByRole('link', { name: /at this branch/ }).click();
+    await expect(page).toHaveURL(/\/en\/fleet\?branch=manchester-piccadilly/);
+  });
+
+  test('shows the French branches with French controls', async ({ page }) => {
+    await page.goto('/fr');
+    const map = page.getByRole('figure', { name: 'Carte des agences' });
+    await map.scrollIntoViewIfNeeded();
+    await expect(map.locator('.gf-pin')).toHaveCount(4);
+    await expect(map.getByRole('button', { name: 'Zoom avant' })).toBeVisible();
+
+    await map.getByRole('button', { name: 'Lyon Part-Dieu' }).click();
+    await expect(map.locator('.leaflet-popup')).toContainText('Livraison dans un rayon de');
+  });
+});
