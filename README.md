@@ -20,6 +20,8 @@ Without Supabase keys the site runs in **demo mode**: the catalogue comes from
 `src/lib/demo-data.ts` (the same data as `supabase/seed.sql`) and a banner says so.
 Browsing and the whole booking flow work up to the payment step, which explains that
 payment needs Supabase and Stripe test keys.
+The staff area at [`/admin`](http://localhost:5173/admin) opens as a **demo admin** on sample
+bookings placed around today (`src/lib/demo-bookings.ts`); changes stay in the tab until you reload.
 
 ### With Supabase (local)
 
@@ -31,6 +33,14 @@ npx supabase db reset              # applies supabase/migrations + seed.sql
 cp .env.example .env.local         # then fill VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY
 npx supabase gen types typescript --local > src/types/supabase.ts
 npm run dev
+```
+
+New accounts are customers. To open `/admin` with a real account, give it a role in the
+Studio SQL editor (staff: bookings and licence checks; admin: also cars, prices, maintenance):
+
+```sql
+update public.profiles set role = 'admin'
+ where id = (select id from auth.users where email = 'you@example.com');
 ```
 
 ### Payments (Stripe test mode)
@@ -112,11 +122,14 @@ Supabase (Postgres, Auth, RLS, Storage, Edge Functions) · Stripe (test mode) ·
 src/
   components/     Shared UI named as in Figma (Button, Logo, LanguageSwitch, CarVisual, Chip,
                   Input, Select, NavBar, CarCard, Footer, ThemeSwitch, LocaleLayout…)
-  features/       home/ search/ fleet/ car/ booking/ errors/ — pages + their data hooks
+  features/       home/ search/ fleet/ car/ booking/ account/ errors/ — pages + their data hooks
                   booking/: draft (state, validation), 4 steps, payment, confirmation
+                  admin/: /admin (EN only) — dashboard, bookings + detail, fleet, availability, settings
   lib/            pricing.ts (pure, tested) · format.ts (Intl) · dates.ts (time zones) ·
-                  locale.ts (lang ↔ country ↔ currency) · api/ (Supabase + demo fallback)
-  i18n/           react-i18next setup, en/ and fr/ namespaces (common, home, fleet, car)
+                  locale.ts (lang ↔ country ↔ currency) · bookingStatus.ts (allowed moves,
+                  checked against the database) · api/ (Supabase + demo fallback)
+  i18n/           react-i18next setup, en/ and fr/ namespaces (common, home, fleet, car, booking,
+                  account) + admin (English only)
   styles/         tokens.css — every colour, radius, shadow and text style; light + dark
 supabase/
   migrations/     schema (exclusion constraint, triggers, holds) · RLS · private licence bucket ·
@@ -179,12 +192,28 @@ database schema, RLS, storage policies, seed; pricing/format/date libraries.
 - e2e: account flows run through the real supabase-js client against a mocked Supabase API
   (`e2e/*.mock.spec.ts`, Playwright project `supabase-mock`).
 
+**Milestone 4 — staff and admin (English only)** ✅
+- `/admin` for staff and admins only (`profiles.role`; RLS enforces the same in the database).
+  Customers get a "Staff only" page; signed-out visitors go to sign in and come back.
+- Dashboard (screen 11): today's pick-ups, deliveries and returns, cars on rent, licences to
+  check, next 7 days' bookings and revenue in £ and €.
+- Bookings: search and filters in the URL; detail (screen 17) with progress, customer, drivers,
+  private licence photos (5-minute signed URLs), the licence check, payment, and only the status
+  moves the database allows (a test compares them for every combination). Staff cancellations
+  record their reason.
+- Fleet (screen 12): what each car is doing today; admins add, edit or hide cars in a drawer.
+- Availability: two-week timeline, one row per car; maintenance blocks that can't overlap a booking.
+- Settings (screen 20): daily price per category in £ and €, delivery fee per branch.
+- Tables become cards on small screens; light and dark; e2e in demo mode (desktop + mobile) and
+  through the real Supabase client against a mocked API (access guard, staff read-only).
+
 **Next**
-1. Admin (EN): dashboard, bookings + detail (status, licence check with signed photo URLs),
-   fleet editor, availability timeline, maintenance blocks.
-2. Release expired holds on a schedule (pg_cron) and cancel their PaymentIntents; today they're
+1. Release expired holds on a schedule (pg_cron) and cancel their PaymentIntents; today they're
    released lazily and late payments are refunded.
-3. Real photos and the hero image (car art and hero backdrop are placeholders, DESIGN.md §8).
+2. Refund automatically when staff cancel a paid booking (open question #6); today staff refund
+   in the Stripe dashboard (test mode), and the cancel dialog says so.
+3. Customers and Branches screens (18–19): designed, but beyond PROJECT.md's v1 staff features.
+4. Real photos and the hero image (car art and hero backdrop are placeholders, DESIGN.md §8).
 
 ### Open questions — what the code assumes for now
 
