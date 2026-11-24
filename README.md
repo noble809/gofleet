@@ -85,6 +85,13 @@ How a booking gets paid (CLAUDE.md "Payment flow"):
    through at the last second is left for the webhook to confirm, not refunded. Availability never
    waits for this: an expired hold stops blocking at once.
 
+6. **Staff cancel through `cancel-booking`.** A paid booking is refunded in full through Stripe
+   (`TODO(open-question #6)`): the database cancels it and marks the refund *due* in one update,
+   then the refund is made and recorded. If Stripe fails, the admin shows "Refund due" with
+   **Retry refund**; the idempotency key means a retry never refunds twice. The database refuses to
+   cancel a paid booking any other way. Cancelling an unpaid hold, or a customer replacing their
+   own hold, cancels its PaymentIntent.
+
 To let the job call the function, store its address and the same `CRON_SECRET` in Vault, once
 per database (Studio SQL editor; `supabase db reset` clears them):
 
@@ -156,9 +163,10 @@ src/
   styles/         tokens.css — every colour, radius, shadow and text style; light + dark
 supabase/
   migrations/     schema (exclusion constraint, triggers, holds) · RLS · private licence bucket ·
-                  payments (processed Stripe events, own-hold release) · accounts · hold release (pg_cron)
-  functions/      create-checkout/ · stripe-webhook/ · release-holds/ (Deno entries, thin)
-    _shared/      checkout.ts · webhook.ts · holds.ts · email.ts (pure, tested in Node) + GENERATED copies
+                  payments (processed Stripe events, own-hold release) · accounts · hold release (pg_cron) ·
+                  refunds
+  functions/      create-checkout/ · stripe-webhook/ · release-holds/ · cancel-booking/ (Deno entries, thin)
+    _shared/      checkout.ts · webhook.ts · holds.ts · cancel.ts · email.ts (pure, tested in Node) + GENERATED copies
                   of src/lib/{pricing,dates,format,locale}.ts and src/types
   seed.sql        GENERATED — 7 branches, 15 cars, category prices, extras
 tests/db/         PGlite harness + database tests
@@ -234,19 +242,21 @@ database schema, RLS, storage policies, seed; pricing/format/date libraries.
 freed (`release-holds`, scheduled with pg_cron; see Payments above). A last-second payment is
 confirmed rather than refunded.
 
+**Refunds** ✅ — staff cancelling a paid booking refunds it in full through Stripe (open question
+#6), with a retry if Stripe fails; replaced and cancelled holds have their PaymentIntent cancelled.
+
 **Next**
-1. Refund automatically when staff cancel a paid booking (open question #6); today staff refund
-   in the Stripe dashboard (test mode), and the cancel dialog says so.
-2. Cancel the PaymentIntent of a hold the customer replaces (back from the payment step to change
-   the booking); today it stays open in Stripe, unused.
-3. Customers and Branches screens (18–19): designed, but beyond PROJECT.md's v1 staff features.
-4. Real photos and the hero image (car art and hero backdrop are placeholders, DESIGN.md §8).
+1. Tell the customer: a cancellation email (EN/FR) with the refund, and the refund shown in
+   My bookings and on the booking page.
+2. Customers and Branches screens (18–19): designed, but beyond PROJECT.md's v1 staff features.
+3. Real photos and the hero image (car art and hero backdrop are placeholders, DESIGN.md §8).
 
 ### Open questions — what the code assumes for now
 
 Marked `TODO(open-question #N)` in code (PROJECT.md §12):
 #2 7 cars in England, 8 in France · #4 flat delivery fee per branch (£25 / 30 €), 25 km ·
-#5 extras and protection prices from DESIGN.md (FR prices partly invented) · #6 no customer cancellation yet ·
+#5 extras and protection prices from DESIGN.md (FR prices partly invented) · #6 staff cancellations
+refund in full, no customer cancellation yet ·
 #7 only the 3-year licence checkbox, no age rule · #9 guests look up by reference + email ·
 #10 Vite SPA · #12 terms checkbox without linked legal pages.
 Also: guest bookings are linked to an account by verified email (Supabase's anonymous-to-permanent
