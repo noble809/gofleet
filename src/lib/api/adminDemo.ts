@@ -92,11 +92,27 @@ export const demoAdminApi: AdminApi = {
   booking: (reference) => delay(db().bookings.find((b) => b.reference === reference.toUpperCase()) ?? null),
 
   async setStatus(id, status) {
+    if (status === 'cancelled') return demoAdminApi.cancelBooking(id);
     const booking = db().bookings.find((b) => b.id === id);
     if (!booking) throw new AdminError('invalid');
     if (!staffActions(booking.status, booking.pickupType).includes(status)) throw new AdminError('invalid');
     booking.status = status;
-    if (status === 'cancelled') booking.cancelledReason = 'staff';
+    await delay(null);
+  },
+
+  async cancelBooking(id) {
+    const booking = db().bookings.find((b) => b.id === id);
+    if (!booking) throw new AdminError('invalid');
+    if (booking.status !== 'cancelled') {
+      if (!staffActions(booking.status, booking.pickupType).includes('cancelled')) throw new AdminError('invalid');
+      booking.status = 'cancelled';
+      booking.cancelledReason = 'staff';
+    }
+    // Like the server: a paid booking is refunded in full (here, instantly and pretend).
+    if (booking.paidAt && booking.refundStatus !== 'refunded') {
+      booking.refundStatus = 'refunded';
+      booking.refundedAt = new Date();
+    }
     await delay(null);
   },
 

@@ -12,6 +12,8 @@ import type {
 
 export type Role = 'customer' | 'staff' | 'admin';
 export type LicenceStatus = 'pending' | 'checked' | 'rejected';
+/** due = owed after a staff cancellation but not yet made (Stripe failed); refunded = done. */
+export type RefundStatus = 'due' | 'refunded';
 
 export interface AdminBooking {
   id: string;
@@ -38,6 +40,8 @@ export interface AdminBooking {
   paidAt: Date | null;
   stripePaymentId: string | null;
   cancelledReason: string | null;
+  refundStatus: RefundStatus | null;
+  refundedAt: Date | null;
   createdAt: Date;
 }
 

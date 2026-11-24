@@ -3,7 +3,7 @@
  * the UI only hides what a role can't do. In demo mode the same API runs on an
  * in-memory store (adminDemo.ts) so the admin area can be explored without Supabase.
  */
-import type { SupabaseClient } from '@supabase/supabase-js';
+import { FunctionsHttpError, type SupabaseClient } from '@supabase/supabase-js';
 import type {
   AdminBooking,
   AdminBookingDetail,
@@ -12,6 +12,7 @@ import type {
   CategoryPrices,
   LicenceStatus,
   MaintenanceBlock,
+  RefundStatus,
   Role,
 } from '@/types/admin';
 import type { Branch, BookingStatus, CarCategory, Currency, Lang, PickupType } from '@/types/domain';
@@ -34,7 +35,13 @@ export interface AdminApi {
   role(): Promise<Role>;
   bookings(range: Range): Promise<AdminBooking[]>;
   booking(reference: string): Promise<AdminBookingDetail | null>;
+  /** Forward moves (picked up, returned…). Cancelling goes through cancelBooking(). */
   setStatus(id: string, status: BookingStatus): Promise<void>;
+  /**
+   * Cancel; a paid booking is refunded in full (server-side, Stripe). Calling it again on a
+   * cancelled booking whose refund is still due retries the refund.
+   */
+  cancelBooking(id: string): Promise<void>;
   setLicenceStatus(id: string, status: LicenceStatus): Promise<void>;
   /** Short-lived signed URL for a private licence photo (staff only). */
   licencePhotoUrl(path: string): Promise<string | null>;
@@ -79,13 +86,15 @@ interface BookingRow {
   paid_at: string | null;
   stripe_payment_id: string | null;
   cancelled_reason: string | null;
+  refund_status: RefundStatus | null;
+  refunded_at: string | null;
   created_at: string;
   cars: { make: string; model: string; category: CarCategory; slug: string };
   branches: { id: string; name: string; code: string; timezone: string };
 }
 
 const BOOKING_COLUMNS =
-  'id, reference, status, car_id, period, pickup_type, delivery_address, contact_name, contact_email, contact_phone, days, daily_price, delivery_fee, total_price, currency, locale, licence_status, hold_expires_at, paid_at, stripe_payment_id, cancelled_reason, created_at, cars(make, model, category, slug), branches(id, name, code, timezone)';
+  'id, reference, status, car_id, period, pickup_type, delivery_address, contact_name, contact_email, contact_phone, days, daily_price, delivery_fee, total_price, currency, locale, licence_status, hold_expires_at, paid_at, stripe_payment_id, cancelled_reason, refund_status, refunded_at, created_at, cars(make, model, category, slug), branches(id, name, code, timezone)';
 
 function mapBooking(r: BookingRow): AdminBooking {
   const { from, to } = parseRange(r.period);
@@ -115,6 +124,8 @@ function mapBooking(r: BookingRow): AdminBooking {
     paidAt: date(r.paid_at),
     stripePaymentId: r.stripe_payment_id,
     cancelledReason: r.cancelled_reason,
+    refundStatus: r.refund_status,
+    refundedAt: r.refunded_at ? new Date(r.refunded_at) : null,
     createdAt: new Date(r.created_at),
   };
 }
@@ -189,12 +200,20 @@ function supabaseAdminApi(db: SupabaseClient): AdminApi {
     },
 
     async setStatus(id, status) {
-      // TODO(open-question #6): cancelling a paid booking doesn't refund automatically yet.
-      const { error } = await db
-        .from('bookings')
-        .update(status === 'cancelled' ? { status, cancelled_reason: 'staff' } : { status })
-        .eq('id', id);
+      if (status === 'cancelled') return this.cancelBooking(id);
+      const { error } = await db.from('bookings').update({ status }).eq('id', id);
       if (error) fail(error);
+    },
+
+    async cancelBooking(id) {
+      // TODO(open-question #6): a paid booking is refunded in full (cancel-booking Edge Function).
+      const { error } = await db.functions.invoke('cancel-booking', { body: { bookingId: id } });
+      if (!error) return;
+      const code = error instanceof FunctionsHttpError ? ((await error.context.json().catch(() => ({}))) as { error?: string }).error : undefined;
+      if (code === 'refund_failed') throw new AdminError('refund');
+      if (code === 'forbidden' || code === 'unauthorized') throw new AdminError('forbidden');
+      if (code === 'not_cancellable' || code === 'not_found' || code === 'invalid_request') throw new AdminError('invalid');
+      throw new AdminError('generic', error.message);
     },
 
     async setLicenceStatus(id, status) {

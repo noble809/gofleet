@@ -32,7 +32,8 @@
     "forbidden": "Your role can't do that.",
     "invalid": "That change isn't allowed.",
     "generic": "Something went wrong. Please try again.",
-    "load": "Couldn't load this page."
+    "load": "Couldn't load this page.",
+    "refund": "The booking is cancelled, but Stripe didn't take the refund. Use Retry refund."
   },
   "dashboard": {
     "title": "Dashboard",
@@ -117,7 +118,7 @@
     "noActions": "No further actions for this booking.",
     "holdExpires": "Hold expires {{time}}",
     "cancelConfirm": "Cancel booking {{reference}}? The car becomes available again.",
-    "refundNote": "Cancelling doesn't refund automatically yet: refund paid bookings in the Stripe dashboard (test mode).",
+    "refundNote": "The customer gets a full refund of {{amount}} (Stripe test mode).",
     "place": "Place",
     "pickupAt": "Pick-up",
     "returnAt": "Return",
@@ -138,7 +139,12 @@
       "amount_mismatch": "Amount paid didn't match the total (refunded)"
     },
     "photosNone": "No photos uploaded.",
-    "keepBooking": "Keep booking"
+    "keepBooking": "Keep booking",
+    "refunded": "Refunded {{amount}} · {{date}}",
+    "refundDue": "Refund of {{amount}} still due: Stripe didn't take it yet.",
+    "retryRefund": "Retry refund",
+    "cancelledRefunded": "Booking cancelled and refunded.",
+    "cancelled": "Booking cancelled."
   },
   "action": {
     "out_for_delivery": "Out for delivery",

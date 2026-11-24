@@ -44,7 +44,7 @@ test('a booking moves along: licence checked, picked up, returned', async ({ pag
   await expect(drivers.getByRole('button', { name: 'Mark licence checked' })).toHaveCount(0);
 });
 
-test('cancelling asks first, then records who cancelled', async ({ page }) => {
+test('cancelling a paid booking asks first, then refunds it in full', async ({ page }) => {
   await page.goto('/admin/bookings?q=whitmore');
   await page.getByRole('link', { name: /GF-LON-/ }).click();
 
@@ -52,13 +52,15 @@ test('cancelling asks first, then records who cancelled', async ({ page }) => {
   await actions.getByRole('button', { name: 'Cancel booking' }).click();
   const dialog = page.getByRole('alertdialog');
   await expect(dialog).toContainText(/Cancel booking GF-LON-\d+\?/);
-  await expect(dialog).toContainText("Cancelling doesn't refund automatically yet");
+  await expect(dialog).toContainText(/The customer gets a full refund of £\d+\.\d{2}/);
   await dialog.getByRole('button', { name: 'Keep booking' }).click();
   await expect(dialog).toHaveCount(0);
 
   await actions.getByRole('button', { name: 'Cancel booking' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Cancel booking' }).click();
   await expect(actions.getByText('No further actions for this booking.')).toBeVisible();
+  await expect(page.getByText('Booking cancelled and refunded.')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Payment' }).getByText(/^Refunded £\d+\.\d{2} · /)).toBeVisible();
   await expect(page.getByText('Cancelled by staff')).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Progress' })).toHaveCount(0);
 });

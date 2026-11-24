@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/Button';
 import { staffActions } from '@/lib/bookingStatus';
+import { formatPrice } from '@/lib/format';
 import type { AdminBooking } from '@/types/admin';
 import type { BookingStatus } from '@/types/domain';
 
@@ -35,7 +36,11 @@ export function StatusActions({ booking, busy, onChange }: StatusActionsProps) {
             <p id="cancel-question" className="text-body-s-medium text-status-danger">
               {t('detail.cancelConfirm', { reference: booking.reference })}
             </p>
-            {booking.paidAt && <p className="text-caption text-fg">{t('detail.refundNote')}</p>}
+            {booking.paidAt && (
+              <p className="text-caption text-fg">
+                {t('detail.refundNote', { amount: formatPrice(booking.total, booking.currency, 'en', { exact: true }) })}
+              </p>
+            )}
             <div className="flex gap-2">
               <Button
                 variant="primary"

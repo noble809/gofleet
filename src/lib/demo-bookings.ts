@@ -106,6 +106,9 @@ export function generateDemoBookings(now: Date): { bookings: AdminBookingDetail[
       paidAt: paid ? new Date(pickupAt.getTime() - 14 * 86_400_000) : null,
       stripePaymentId: paid ? `ch_demo_${i + 1}` : null,
       cancelledReason: tpl.status === 'cancelled' ? (paid ? 'customer_request' : 'hold_expired') : null,
+      // A paid booking that was cancelled has been refunded in full (open question #6).
+      refundStatus: tpl.status === 'cancelled' && paid ? 'refunded' : null,
+      refundedAt: tpl.status === 'cancelled' && paid ? new Date(pickupAt.getTime() - 3 * 86_400_000) : null,
       createdAt: new Date(pickupAt.getTime() - 15 * 86_400_000),
       drivers: [
         {

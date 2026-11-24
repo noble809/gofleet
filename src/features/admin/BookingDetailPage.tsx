@@ -2,6 +2,7 @@ import { ArrowLeft } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
+import { Button } from '@/components/Button';
 import { InlineStatus } from '@/components/InlineStatus';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Step, type StepState } from '@/components/Step';
@@ -44,16 +45,17 @@ export function BookingDetailPage() {
   const booking = useAdminBooking(ref, version);
   useDocumentTitle(t('meta', { page: ref.toUpperCase() }));
 
-  async function run(action: () => Promise<void>) {
+  async function run(action: () => Promise<void>, done = t('detail.updated')) {
     setBusy(true);
     setMessage(null);
     try {
       await action();
-      setMessage({ tone: 'success', text: t('detail.updated') });
-      setVersion((v) => v + 1);
+      setMessage({ tone: 'success', text: done });
     } catch (error) {
       setMessage({ tone: 'danger', text: t(`errors.${error instanceof AdminError ? error.code : 'generic'}`) });
     } finally {
+      // Reload either way: a failed refund still cancelled the booking.
+      setVersion((v) => v + 1);
       setBusy(false);
     }
   }
@@ -145,7 +147,15 @@ export function BookingDetailPage() {
         </div>
 
         <div className="flex flex-col gap-6">
-          <StatusActions booking={b} busy={busy} onChange={(status) => run(() => adminApi.setStatus(b.id, status))} />
+          <StatusActions
+            booking={b}
+            busy={busy}
+            onChange={(status) =>
+              status === 'cancelled'
+                ? run(() => adminApi.cancelBooking(b.id), b.paidAt ? t('detail.cancelledRefunded') : t('detail.cancelled'))
+                : run(() => adminApi.setStatus(b.id, status))
+            }
+          />
 
           <section aria-labelledby="payment-title" className="flex flex-col gap-3 rounded-card border border-divider bg-surface p-6 text-body-s">
             <h2 id="payment-title" className="text-heading-s text-fg">
@@ -179,6 +189,22 @@ export function BookingDetailPage() {
             <p className="text-fg-secondary">
               {b.paidAt ? `${t('detail.paidAt')} ${formatDateTime(b.paidAt, 'en', tz)}` : t('detail.notPaid')}
             </p>
+            {b.refundStatus === 'refunded' && b.refundedAt && (
+              <p className="font-semibold text-fg">{t('detail.refunded', { amount: money(b.total), date: formatDateTime(b.refundedAt, 'en', tz) })}</p>
+            )}
+            {b.refundStatus === 'due' && (
+              <div className="flex flex-col items-start gap-3">
+                <InlineStatus tone="danger" text={t('detail.refundDue', { amount: money(b.total) })} />
+                <Button
+                  variant="primary"
+                  size="sm"
+                  disabled={busy}
+                  onClick={() => run(() => adminApi.cancelBooking(b.id), t('detail.cancelledRefunded'))}
+                >
+                  {t('detail.retryRefund')}
+                </Button>
+              </div>
+            )}
             {b.stripePaymentId && (
               <p className="break-all text-caption text-fg-secondary">
                 {t('detail.stripe')}: <code>{b.stripePaymentId}</code>
