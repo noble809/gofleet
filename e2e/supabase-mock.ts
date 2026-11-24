@@ -1,6 +1,7 @@
 /**
  * A fake Supabase HTTP API for Playwright (page.route), so account flows run through the
- * real supabase-js client without a backend. Only what the account pages use is modelled.
+ * real supabase-js client without a backend. Only what the account pages and the admin
+ * access guard use is modelled.
  */
 import type { Page } from '@playwright/test';
 import { MOCK_SUPABASE_URL } from '../playwright.config';
@@ -71,6 +72,8 @@ export interface MockOptions {
   wrongPassword?: boolean;
   /** Sign-up answers: an existing email, or a confirmation email (no session). */
   signUp?: 'taken' | 'needsConfirmation';
+  /** profiles.role of the signed-in user (default customer). Staff and admins get empty admin data. */
+  role?: 'customer' | 'staff' | 'admin';
 }
 
 /** Installs the fake API; returns the list of calls ("METHOD /path") for assertions. */
@@ -111,9 +114,12 @@ export async function mockSupabase(page: Page, options: MockOptions = {}): Promi
         return route.fulfill(json(200, 1));
       case '/rest/v1/profiles':
         if (method === 'PATCH') return route.fulfill({ status: 204, headers: cors });
-        return route.fulfill(json(200, [{ full_name: 'Ada Lovelace', phone: '+44 20 7946 0000', preferred_locale: 'en' }]));
+        return route.fulfill(
+          json(200, [{ full_name: 'Ada Lovelace', phone: '+44 20 7946 0000', preferred_locale: 'en', role: options.role ?? 'customer' }]),
+        );
       case '/rest/v1/bookings':
-        return route.fulfill(json(200, BOOKINGS));
+        // BOOKINGS is shaped for My bookings; the admin reads other columns, so it gets none.
+        return route.fulfill(json(200, options.role && options.role !== 'customer' ? [] : BOOKINGS));
       default:
         // Catalogue reads on other pages: an empty list is enough here.
         return route.fulfill(json(method === 'GET' ? 200 : 404, method === 'GET' ? [] : {}));
