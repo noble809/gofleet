@@ -90,7 +90,9 @@ How a booking gets paid (CLAUDE.md "Payment flow"):
    then the refund is made and recorded. If Stripe fails, the admin shows "Refund due" with
    **Retry refund**; the idempotency key means a retry never refunds twice. The database refuses to
    cancel a paid booking any other way. Cancelling an unpaid hold, or a customer replacing their
-   own hold, cancels its PaymentIntent.
+   own hold, cancels its PaymentIntent. Once the refund is recorded, the customer gets a
+   cancellation email in the booking's language (once), and My bookings and the booking page
+   show the refund.
 
 To let the job call the function, store its address and the same `CRON_SECRET` in Vault, once
 per database (Studio SQL editor; `supabase db reset` clears them):
@@ -164,9 +166,10 @@ src/
 supabase/
   migrations/     schema (exclusion constraint, triggers, holds) · RLS · private licence bucket ·
                   payments (processed Stripe events, own-hold release) · accounts · hold release (pg_cron) ·
-                  refunds
+                  refunds · refunds visible to customers
   functions/      create-checkout/ · stripe-webhook/ · release-holds/ · cancel-booking/ (Deno entries, thin)
-    _shared/      checkout.ts · webhook.ts · holds.ts · cancel.ts · email.ts (pure, tested in Node) + GENERATED copies
+    _shared/      checkout.ts · webhook.ts · holds.ts · cancel.ts · email.ts (pure, tested in Node) ·
+                  mail.ts + runtime.ts (Deno only) + GENERATED copies
                   of src/lib/{pricing,dates,format,locale}.ts and src/types
   seed.sql        GENERATED — 7 branches, 15 cars, category prices, extras
 tests/db/         PGlite harness + database tests
@@ -245,11 +248,13 @@ confirmed rather than refunded.
 **Refunds** ✅ — staff cancelling a paid booking refunds it in full through Stripe (open question
 #6), with a retry if Stripe fails; replaced and cancelled holds have their PaymentIntent cancelled.
 
+**Cancellation notice** ✅ — the customer gets a cancellation email (EN/FR) with the refund;
+My bookings and the booking page show it. My bookings lists paid bookings only (holds that were
+never paid aren't bookings).
+
 **Next**
-1. Tell the customer: a cancellation email (EN/FR) with the refund, and the refund shown in
-   My bookings and on the booking page.
-2. Customers and Branches screens (18–19): designed, but beyond PROJECT.md's v1 staff features.
-3. Real photos and the hero image (car art and hero backdrop are placeholders, DESIGN.md §8).
+1. Customers and Branches screens (18–19): designed, but beyond PROJECT.md's v1 staff features.
+2. Real photos and the hero image (car art and hero backdrop are placeholders, DESIGN.md §8).
 
 ### Open questions — what the code assumes for now
 
