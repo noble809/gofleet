@@ -14,6 +14,7 @@ import {
 } from '../../supabase/functions/_shared/checkout.ts';
 import type { Currency } from '../../supabase/functions/_shared/domain.ts';
 import { confirmationEmail } from '../../supabase/functions/_shared/email.ts';
+import { CancelError, cancelBooking, type CancelDeps } from '../../supabase/functions/_shared/cancel.ts';
 import { isAuthorized, releaseExpiredHolds, type HoldReleaseDeps } from '../../supabase/functions/_shared/holds.ts';
 import { handleStripeEvent, type StripeEventLike, type WebhookDeps } from '../../supabase/functions/_shared/webhook.ts';
 import { as, createTestDb, createUser, SEED } from './harness';
@@ -24,6 +25,7 @@ const wall = (day: number, time = '10:00') => `${YEAR}-01-${String(day).padStart
 let db: PGlite;
 let guest: string;
 let other: string;
+let staff: string;
 
 // ---------------------------------------------------------------------------
 // Fake Stripe
@@ -42,12 +44,17 @@ const stripe = {
   status: new Map<string, string>(),
   /** Intents whose cancel call fails (network, outage). */
   cancelFails: new Set<string>(),
+  /** Staff-cancellation refunds by idempotency key → refund id (a replayed key returns the same refund). */
+  staffRefunds: new Map<string, string>(),
+  refundFails: false,
   reset() {
     this.intents.clear();
     this.refunds.clear();
     this.failNext = false;
     this.status.clear();
     this.cancelFails.clear();
+    this.staffRefunds.clear();
+    this.refundFails = false;
   },
 };
 
@@ -138,7 +145,11 @@ const checkoutDeps: CheckoutDeps = {
     );
   },
   async releaseOwnHolds(carId, userId) {
-    await asService(() => db.query(`select public.release_own_holds($1, $2)`, [carId, userId]));
+    const { rows } = await asService(() => db.query<{ pi: string }>(`select public.release_own_holds($1, $2) as pi`, [carId, userId]));
+    return rows.map((r) => r.pi);
+  },
+  async cancelPaymentIntent(id) {
+    stripe.status.set(id, 'canceled');
   },
   now: () => new Date(),
 };
@@ -208,6 +219,32 @@ const holdDeps: HoldReleaseDeps = {
   },
 };
 
+const cancelDeps: CancelDeps = {
+  async cancel(bookingId, staffId) {
+    const { rows } = await asService(() =>
+      db.query<{ refund_due: boolean; paid: boolean; payment_intent_id: string | null }>(
+        `select * from public.staff_cancel_booking($1, $2)`,
+        [bookingId, staffId],
+      ),
+    );
+    const r = rows[0]!;
+    return { refundDue: r.refund_due, paid: r.paid, paymentIntentId: r.payment_intent_id };
+  },
+  async refund(bookingId) {
+    if (stripe.refundFails) throw new Error('Stripe is down');
+    const key = `staff-cancel-${bookingId}`;
+    if (!stripe.staffRefunds.has(key)) stripe.staffRefunds.set(key, `re_${stripe.staffRefunds.size + 1}`);
+    return stripe.staffRefunds.get(key)!;
+  },
+  async markRefunded(bookingId, refundId) {
+    await asService(() => db.query(`select public.mark_booking_refunded($1, $2)`, [bookingId, refundId]));
+  },
+  async cancelPaymentIntent(id) {
+    if (stripe.cancelFails.has(id)) throw new Error('Stripe is down');
+    stripe.status.set(id, 'canceled');
+  },
+};
+
 const expire = (bookingId: string) =>
   db.query(`update public.bookings set hold_expires_at = now() - interval '1 minute' where id = $1`, [bookingId]);
 const intentOf = async (bookingId: string) =>
@@ -263,6 +300,7 @@ beforeAll(async () => {
   db = await createTestDb();
   guest = await createUser(db, { anonymous: true });
   other = await createUser(db, { email: 'grace@example.com' });
+  staff = await createUser(db, { email: 'staff@gofleet.test', role: 'staff' });
 }, 60_000);
 
 beforeEach(async () => {
@@ -564,6 +602,118 @@ describe('release-holds (scheduled every minute)', () => {
     expect(isAuthorized('s3cret-value', 's3cret-value')).toBe(false);
     expect(isAuthorized(null, 's3cret-value')).toBe(false);
     expect(isAuthorized('Bearer ', '')).toBe(false); // no secret configured: nobody gets in
+  });
+});
+
+describe('cancel-booking (staff)', () => {
+  /** A booking paid through the webhook, like a real one. */
+  async function paidBooking() {
+    const result = await createCheckout(guest, request(guest), checkoutDeps);
+    expect(await handleStripeEvent(succeededEvent(stripe.intents.get(await intentOf(result.bookingId))!), webhookDeps)).toBe('confirmed');
+    return result.bookingId;
+  }
+  const refundRow = async (id: string) =>
+    (
+      await db.query<{ status: string; cancelled_reason: string; refund_status: string | null; stripe_refund_id: string | null; refunded_at: Date | null }>(
+        `select status, cancelled_reason, refund_status, stripe_refund_id, refunded_at from public.bookings where id = $1`,
+        [id],
+      )
+    ).rows[0]!;
+  async function expectCancelError(promise: Promise<unknown>, status: number, code: string) {
+    const error = await promise.then(() => null, (e: unknown) => e);
+    expect(error).toBeInstanceOf(CancelError);
+    expect(error).toMatchObject({ status, code });
+  }
+
+  it('refunds a paid booking in full when staff cancel it', async () => {
+    const id = await paidBooking();
+    expect(await cancelBooking(staff, { bookingId: id }, cancelDeps)).toEqual({ refunded: true });
+    expect(await refundRow(id)).toMatchObject({ status: 'cancelled', cancelled_reason: 'staff', refund_status: 'refunded', stripe_refund_id: 're_1' });
+    expect((await refundRow(id)).refunded_at).not.toBeNull();
+    expect([...stripe.staffRefunds.keys()]).toEqual([`staff-cancel-${id}`]);
+  });
+
+  it('a failed refund stays due; cancelling again retries it', async () => {
+    const id = await paidBooking();
+    stripe.refundFails = true;
+    await expectCancelError(cancelBooking(staff, { bookingId: id }, cancelDeps), 502, 'refund_failed');
+    expect(await refundRow(id)).toMatchObject({ status: 'cancelled', refund_status: 'due', stripe_refund_id: null });
+
+    stripe.refundFails = false;
+    expect(await cancelBooking(staff, { bookingId: id }, cancelDeps)).toEqual({ refunded: true });
+    expect(await refundRow(id)).toMatchObject({ refund_status: 'refunded', stripe_refund_id: 're_1' });
+
+    // Once refunded, calling again refunds nothing more.
+    expect(await cancelBooking(staff, { bookingId: id }, cancelDeps)).toEqual({ refunded: true });
+    expect(stripe.staffRefunds.size).toBe(1);
+  });
+
+  it('never refunds twice when Stripe refunded but recording it failed', async () => {
+    const id = await paidBooking();
+    const flaky: CancelDeps = {
+      ...cancelDeps,
+      markRefunded: async () => {
+        throw new Error('database unreachable');
+      },
+    };
+    await expect(cancelBooking(staff, { bookingId: id }, flaky)).rejects.toThrow('database unreachable');
+    expect((await refundRow(id)).refund_status).toBe('due');
+
+    // The retry replays the same idempotency key: Stripe returns the same refund.
+    expect(await cancelBooking(staff, { bookingId: id }, cancelDeps)).toEqual({ refunded: true });
+    expect(stripe.staffRefunds.size).toBe(1);
+    expect((await refundRow(id)).stripe_refund_id).toBe('re_1');
+  });
+
+  it('cancelling an unpaid hold stops its payment, with nothing to refund', async () => {
+    const result = await createCheckout(guest, request(guest), checkoutDeps);
+    const pi = await intentOf(result.bookingId);
+    expect(await cancelBooking(staff, { bookingId: result.bookingId }, cancelDeps)).toEqual({ refunded: false });
+    expect(stripe.status.get(pi)).toBe('canceled');
+    expect(await refundRow(result.bookingId)).toMatchObject({ status: 'cancelled', refund_status: null });
+    expect(stripe.staffRefunds.size).toBe(0);
+  });
+
+  it('only staff and admins can cancel', async () => {
+    const id = await paidBooking();
+    await expectCancelError(cancelBooking(guest, { bookingId: id }, cancelDeps), 403, 'forbidden');
+    expect((await refundRow(id)).status).toBe('confirmed');
+  });
+
+  it('a car already picked up cannot be cancelled; unknown or malformed ids are refused', async () => {
+    const id = await paidBooking();
+    await db.query(`update public.bookings set status = 'picked_up' where id = $1`, [id]);
+    await expectCancelError(cancelBooking(staff, { bookingId: id }, cancelDeps), 409, 'not_cancellable');
+    expect(stripe.staffRefunds.size).toBe(0);
+
+    await expectCancelError(cancelBooking(staff, { bookingId: '00000000-0000-4000-8000-000000000000' }, cancelDeps), 404, 'not_found');
+    await expectCancelError(cancelBooking(staff, { bookingId: 'GF-LON-12345' }, cancelDeps), 400, 'invalid_request');
+    await expectCancelError(cancelBooking(staff, null, cancelDeps), 400, 'invalid_request');
+  });
+
+  it('only the server can run the cancel and refund functions', async () => {
+    const id = await paidBooking();
+    for (const claims of [{ role: 'anon' }, { role: 'authenticated', sub: staff }] as const) {
+      await expect(as(db, claims, (tx) => tx.query(`select * from public.staff_cancel_booking($1, $2)`, [id, staff]))).rejects.toMatchObject({
+        code: '42501',
+      });
+      await expect(as(db, claims, (tx) => tx.query(`select public.mark_booking_refunded($1, 're_x')`, [id]))).rejects.toMatchObject({
+        code: '42501',
+      });
+    }
+  });
+});
+
+describe('changing a booking (replaced holds)', () => {
+  it("cancels the replaced hold's PaymentIntent at Stripe", async () => {
+    const first = await createCheckout(guest, request(guest), checkoutDeps);
+    const firstPi = await intentOf(first.bookingId);
+    const second = await createCheckout(guest, request(guest, { return: wall(15) }), checkoutDeps);
+
+    expect(await bookingRow(first.bookingId)).toMatchObject({ status: 'cancelled', cancelled_reason: 'replaced' });
+    expect(stripe.status.get(firstPi)).toBe('canceled');
+    expect((await bookingRow(second.bookingId)).status).toBe('pending');
+    expect(stripe.status.get(await intentOf(second.bookingId))).toBeUndefined();
   });
 });
 

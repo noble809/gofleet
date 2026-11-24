@@ -96,8 +96,13 @@ export interface CheckoutDeps {
   }): Promise<{ id: string; clientSecret: string }>;
   attachPaymentIntent(bookingId: string, paymentIntentId: string): Promise<void>;
   releaseHold(bookingId: string): Promise<void>;
-  /** Cancel this user's earlier pending holds on the car (they're changing their booking). */
-  releaseOwnHolds(carId: string, userId: string): Promise<void>;
+  /**
+   * Cancel this user's earlier pending holds on the car (they're changing their booking).
+   * Returns the replaced holds' PaymentIntent ids.
+   */
+  releaseOwnHolds(carId: string, userId: string): Promise<string[]>;
+  /** Stop a replaced hold's payment at Stripe. Best effort. */
+  cancelPaymentIntent(paymentIntentId: string): Promise<void>;
   now(): Date;
 }
 
@@ -312,7 +317,15 @@ export async function createCheckout(userId: string, body: unknown, deps: Checko
     line_total: lineTotal(extra.code),
   }));
 
-  await deps.releaseOwnHolds(car.id, userId);
+  const replaced = await deps.releaseOwnHolds(car.id, userId);
+  for (const id of replaced) {
+    try {
+      await deps.cancelPaymentIntent(id);
+    } catch (error) {
+      // The old hold is released either way; a payment that still arrives is refunded by the webhook.
+      console.error('create-checkout: could not cancel a replaced PaymentIntent', id, error);
+    }
+  }
   const hold = await deps.createHold({
     car_id: car.id,
     user_id: userId,

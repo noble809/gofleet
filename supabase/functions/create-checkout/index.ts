@@ -6,7 +6,7 @@
  */
 import { CheckoutError, createCheckout, type CheckoutDeps } from '../_shared/checkout.ts';
 import type { Currency } from '../_shared/domain.ts';
-import { adminClient, corsHeaders, json, stripeClient } from '../_shared/runtime.ts';
+import { adminClient, cancelPaymentIntent, corsHeaders, json, stripeClient } from '../_shared/runtime.ts';
 
 const db = adminClient();
 const stripe = stripeClient();
@@ -103,8 +103,13 @@ const deps: CheckoutDeps = {
   },
 
   async releaseOwnHolds(carId, userId) {
-    const { error } = await db.rpc('release_own_holds', { p_car_id: carId, p_user_id: userId });
+    const { data, error } = await db.rpc('release_own_holds', { p_car_id: carId, p_user_id: userId });
     if (error) throw error;
+    return (data ?? []) as string[];
+  },
+
+  async cancelPaymentIntent(id) {
+    await cancelPaymentIntent(stripe, id, 'requested_by_customer');
   },
 
   now: () => new Date(),

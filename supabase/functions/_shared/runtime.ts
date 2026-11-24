@@ -39,6 +39,25 @@ export function stripeClient(): Stripe {
   return new Stripe(key, { httpClient: Stripe.createFetchHttpClient() });
 }
 
+/**
+ * Cancel a PaymentIntent and return its status afterwards. One that can't be cancelled any
+ * more (already cancelled, paid or processing) is not an error: its status is returned.
+ */
+export async function cancelPaymentIntent(
+  stripe: Stripe,
+  id: string,
+  reason: 'abandoned' | 'requested_by_customer',
+): Promise<string> {
+  try {
+    return (await stripe.paymentIntents.cancel(id, { cancellation_reason: reason })).status;
+  } catch (error) {
+    if (error instanceof Stripe.errors.StripeInvalidRequestError && error.code === 'payment_intent_unexpected_state') {
+      return (await stripe.paymentIntents.retrieve(id)).status;
+    }
+    throw error;
+  }
+}
+
 export const corsHeaders = {
   'Access-Control-Allow-Origin': Deno.env.get('SITE_URL') ?? '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',

@@ -450,9 +450,8 @@ describe('RLS: who sees what', () => {
     await step('picked_up'); // allowed (rolled back by `as`)
   });
 
-  it('staff cancel a booking with a reason (as the admin does); customers cannot', async () => {
+  it('staff cancel an unpaid hold directly; customers cannot', async () => {
     const booking = await hold(holdPayload(customerA));
-    await confirm(booking.id);
     const cancel = (sub: string) =>
       as(db, { role: 'authenticated', sub }, async (tx) => {
         const r = await tx.query<{ status: string; cancelled_reason: string }>(
@@ -464,6 +463,33 @@ describe('RLS: who sees what', () => {
 
     expect(await cancel(staff)).toEqual([{ status: 'cancelled', cancelled_reason: 'staff' }]);
     expect(await cancel(customerA)).toEqual([]); // RLS: a customer's update matches no rows, even on their own booking
+  });
+
+  it('a paid booking is only cancelled through cancel-booking, which refunds it', async () => {
+    const booking = await hold(holdPayload(customerA));
+    await confirm(booking.id);
+    await expectPgError(
+      as(db, { role: 'authenticated', sub: staff }, (tx) =>
+        tx.query(`update public.bookings set status = 'cancelled', cancelled_reason = 'staff' where id = $1`, [booking.id]),
+      ),
+      '42501',
+      /cancel-booking/,
+    );
+
+    // The server path marks the refund as due in the same update.
+    const { rows } = await db.query<{ refund_due: boolean; paid: boolean }>(`select * from public.staff_cancel_booking($1, $2)`, [booking.id, staff]);
+    expect(rows[0]).toMatchObject({ refund_due: true, paid: true });
+    const row = (await db.query<{ status: string; refund_status: string }>(`select status, refund_status from public.bookings where id = $1`, [booking.id])).rows[0];
+    expect(row).toEqual({ status: 'cancelled', refund_status: 'due' });
+
+    // Nobody can write the refund columns from the browser, and a refund is always recorded with its id.
+    await expectPgError(
+      as(db, { role: 'authenticated', sub: staff }, (tx) => tx.query(`update public.bookings set refund_status = 'refunded' where id = $1`, [booking.id])),
+      '42501',
+    );
+    await expectPgError(db.query(`update public.bookings set refund_status = 'refunded' where id = $1`, [booking.id]), '23514');
+    const unpaid = await hold(holdPayload(customerB, { pickup_at: at(20), return_at: at(24) }));
+    await expectPgError(db.query(`update public.bookings set refund_status = 'due' where id = $1`, [unpaid.id]), '23514');
   });
 
   it('records who checked a licence', async () => {

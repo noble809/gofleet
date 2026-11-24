@@ -5,9 +5,8 @@
  *
  * Cancels the PaymentIntents of expired holds, then releases the bookings.
  */
-import Stripe from 'npm:stripe@23';
 import { isAuthorized, releaseExpiredHolds, type HoldReleaseDeps } from '../_shared/holds.ts';
-import { adminClient, env, json, stripeClient } from '../_shared/runtime.ts';
+import { adminClient, cancelPaymentIntent, env, json, stripeClient } from '../_shared/runtime.ts';
 
 const db = adminClient();
 const stripe = stripeClient();
@@ -26,18 +25,8 @@ const deps: HoldReleaseDeps = {
     return data.map((b) => ({ id: b.id as string, paymentIntentId: b.stripe_payment_intent_id as string | null }));
   },
 
-  async cancelPaymentIntent(id) {
-    try {
-      const intent = await stripe.paymentIntents.cancel(id, { cancellation_reason: 'abandoned' });
-      return intent.status;
-    } catch (error) {
-      // Already cancelled, or paid/being paid: report where it stands instead.
-      if (error instanceof Stripe.errors.StripeInvalidRequestError && error.code === 'payment_intent_unexpected_state') {
-        return (await stripe.paymentIntents.retrieve(id)).status;
-      }
-      throw error;
-    }
-  },
+  // Already cancelled, or paid/being paid: reports where it stands instead.
+  cancelPaymentIntent: (id) => cancelPaymentIntent(stripe, id, 'abandoned'),
 
   async releaseHold(bookingId) {
     // In the database, against its own clock: still pending and really expired.

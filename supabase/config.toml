@@ -38,6 +38,10 @@ file_size_limit = "10MiB"
 [functions.create-checkout]
 verify_jwt = true
 
+# Called by staff from the admin with their session; the database checks the role.
+[functions.cancel-booking]
+verify_jwt = true
+
 # Called by Stripe: no JWT. The function verifies the Stripe signature instead.
 [functions.stripe-webhook]
 verify_jwt = false
