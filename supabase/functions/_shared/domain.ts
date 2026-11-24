@@ -24,6 +24,9 @@ export type BookingStatus =
   | 'returned'
   | 'cancelled';
 
+/** Refund after a staff cancellation: due = owed, not yet made (Stripe failed); refunded = done. */
+export type RefundStatus = 'due' | 'refunded';
+
 export type ExtraKind = 'protection' | 'addon';
 export type ExtraPricing = 'per_day' | 'per_booking';
 

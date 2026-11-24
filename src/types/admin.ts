@@ -7,13 +7,13 @@ import type {
   Fuel,
   Lang,
   PickupType,
+  RefundStatus,
   Transmission,
 } from './domain';
 
 export type Role = 'customer' | 'staff' | 'admin';
 export type LicenceStatus = 'pending' | 'checked' | 'rejected';
-/** due = owed after a staff cancellation but not yet made (Stripe failed); refunded = done. */
-export type RefundStatus = 'due' | 'refunded';
+export type { RefundStatus } from './domain';
 
 export interface AdminBooking {
   id: string;

@@ -7,6 +7,7 @@
  * again on a cancelled booking whose refund failed retries the refund.
  */
 import { CancelError, cancelBooking, type CancelDeps } from '../_shared/cancel.ts';
+import { sendBookingEmail } from '../_shared/mail.ts';
 import { adminClient, cancelPaymentIntent, corsHeaders, json, stripeClient } from '../_shared/runtime.ts';
 
 const db = adminClient();
@@ -30,9 +31,12 @@ const deps: CancelDeps = {
   },
 
   async markRefunded(bookingId, refundId) {
-    const { error } = await db.rpc('mark_booking_refunded', { p_booking_id: bookingId, p_refund_id: refundId });
+    const { data, error } = await db.rpc('mark_booking_refunded', { p_booking_id: bookingId, p_refund_id: refundId });
     if (error) throw error;
+    return data === true;
   },
+
+  onRefunded: (bookingId) => sendBookingEmail(db, bookingId, 'cancellation'),
 
   async cancelPaymentIntent(id) {
     await cancelPaymentIntent(stripe, id, 'requested_by_customer');

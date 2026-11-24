@@ -536,6 +536,19 @@ describe('RLS: who sees what', () => {
     expect(await find(booking.reference.toLowerCase(), ' ada@example.COM ')).toHaveLength(1);
     expect(await find(booking.reference, 'someone@else.com')).toHaveLength(0);
   });
+
+  it('guests see the refund of a cancelled booking', async () => {
+    const booking = await hold(holdPayload(customerA, { pickup_at: at(25), return_at: at(29) }));
+    await confirm(booking.id);
+    await db.query(`select * from public.staff_cancel_booking($1, $2)`, [booking.id, staff]);
+    await db.query(`select public.mark_booking_refunded($1, 're_test_1')`, [booking.id]);
+
+    const rows = await as(db, { role: 'anon' }, async (tx) =>
+      (await tx.query<{ status: string; refund_status: string; refunded_at: Date | null }>(`select * from public.find_booking($1, $2)`, [booking.reference, 'ada@example.com'])).rows,
+    );
+    expect(rows[0]).toMatchObject({ status: 'cancelled', refund_status: 'refunded' });
+    expect(rows[0]!.refunded_at).not.toBeNull();
+  });
 });
 
 describe('licence photos (private storage)', () => {

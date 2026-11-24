@@ -6,7 +6,8 @@
  * 2. Paid: refund the full amount through Stripe (idempotency key per booking), then
  *    record it. If Stripe fails, the booking stays cancelled with the refund due, and
  *    calling again retries the refund — never refunding twice.
- * 3. Unpaid hold: cancel its PaymentIntent so the payment can't happen any more.
+ * 3. Once the refund is recorded, the customer gets a cancellation email (once).
+ * 4. Unpaid hold: cancel its PaymentIntent so the payment can't happen any more.
  *
  * TODO(open-question #6): full refund on every staff cancellation; no customer cancellation yet.
  */
@@ -38,7 +39,10 @@ export interface CancelDeps {
   cancel(bookingId: string, staffId: string): Promise<CancelState>;
   /** Full refund at Stripe, idempotent per booking. Returns the refund id. */
   refund(bookingId: string, paymentIntentId: string): Promise<string>;
-  markRefunded(bookingId: string, refundId: string): Promise<void>;
+  /** True if this call recorded it (false: an earlier call already had). */
+  markRefunded(bookingId: string, refundId: string): Promise<boolean>;
+  /** Best effort (the cancellation email); failures are logged, not retried. */
+  onRefunded?(bookingId: string): Promise<void>;
   /** Unpaid hold: stop its payment. Best effort. */
   cancelPaymentIntent(paymentIntentId: string): Promise<void>;
 }
@@ -87,7 +91,13 @@ export async function cancelBooking(staffId: string, body: unknown, deps: Cancel
       console.error('cancel-booking: refund failed, still due', bookingId, error);
       throw new CancelError(502, 'refund_failed');
     }
-    await deps.markRefunded(bookingId, refundId);
+    if (await deps.markRefunded(bookingId, refundId)) {
+      try {
+        await deps.onRefunded?.(bookingId);
+      } catch (error) {
+        console.error('cancel-booking: post-refund step failed', bookingId, error);
+      }
+    }
     return { refunded: true };
   }
 

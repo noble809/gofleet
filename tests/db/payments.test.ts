@@ -13,7 +13,7 @@ import {
   type CheckoutDeps,
 } from '../../supabase/functions/_shared/checkout.ts';
 import type { Currency } from '../../supabase/functions/_shared/domain.ts';
-import { confirmationEmail } from '../../supabase/functions/_shared/email.ts';
+import { cancellationEmail, confirmationEmail } from '../../supabase/functions/_shared/email.ts';
 import { CancelError, cancelBooking, type CancelDeps } from '../../supabase/functions/_shared/cancel.ts';
 import { isAuthorized, releaseExpiredHolds, type HoldReleaseDeps } from '../../supabase/functions/_shared/holds.ts';
 import { handleStripeEvent, type StripeEventLike, type WebhookDeps } from '../../supabase/functions/_shared/webhook.ts';
@@ -155,6 +155,7 @@ const checkoutDeps: CheckoutDeps = {
 };
 
 const confirmedEmails: string[] = [];
+const cancellationEmails: string[] = [];
 const webhookDeps: WebhookDeps = {
   async isProcessed(id) {
     return (await db.query(`select 1 from public.stripe_events where id = $1`, [id])).rows.length > 0;
@@ -237,7 +238,11 @@ const cancelDeps: CancelDeps = {
     return stripe.staffRefunds.get(key)!;
   },
   async markRefunded(bookingId, refundId) {
-    await asService(() => db.query(`select public.mark_booking_refunded($1, $2)`, [bookingId, refundId]));
+    const { rows } = await asService(() => db.query<{ ok: boolean }>(`select public.mark_booking_refunded($1, $2) as ok`, [bookingId, refundId]));
+    return rows[0]!.ok;
+  },
+  async onRefunded(bookingId) {
+    cancellationEmails.push(bookingId);
   },
   async cancelPaymentIntent(id) {
     if (stripe.cancelFails.has(id)) throw new Error('Stripe is down');
@@ -306,6 +311,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   stripe.reset();
   confirmedEmails.length = 0;
+  cancellationEmails.length = 0;
   await db.exec(`delete from public.bookings; delete from public.stripe_events;`);
 });
 
@@ -631,6 +637,7 @@ describe('cancel-booking (staff)', () => {
     expect(await refundRow(id)).toMatchObject({ status: 'cancelled', cancelled_reason: 'staff', refund_status: 'refunded', stripe_refund_id: 're_1' });
     expect((await refundRow(id)).refunded_at).not.toBeNull();
     expect([...stripe.staffRefunds.keys()]).toEqual([`staff-cancel-${id}`]);
+    expect(cancellationEmails).toEqual([id]); // the customer is told, in their language
   });
 
   it('a failed refund stays due; cancelling again retries it', async () => {
@@ -638,14 +645,28 @@ describe('cancel-booking (staff)', () => {
     stripe.refundFails = true;
     await expectCancelError(cancelBooking(staff, { bookingId: id }, cancelDeps), 502, 'refund_failed');
     expect(await refundRow(id)).toMatchObject({ status: 'cancelled', refund_status: 'due', stripe_refund_id: null });
+    expect(cancellationEmails).toEqual([]); // no email until the money is on its way
 
     stripe.refundFails = false;
     expect(await cancelBooking(staff, { bookingId: id }, cancelDeps)).toEqual({ refunded: true });
     expect(await refundRow(id)).toMatchObject({ refund_status: 'refunded', stripe_refund_id: 're_1' });
 
-    // Once refunded, calling again refunds nothing more.
+    // Once refunded, calling again refunds (and emails) nothing more.
     expect(await cancelBooking(staff, { bookingId: id }, cancelDeps)).toEqual({ refunded: true });
     expect(stripe.staffRefunds.size).toBe(1);
+    expect(cancellationEmails).toEqual([id]);
+  });
+
+  it('a failing email never fails the cancellation', async () => {
+    const id = await paidBooking();
+    const noMail: CancelDeps = {
+      ...cancelDeps,
+      onRefunded: async () => {
+        throw new Error('Resend is down');
+      },
+    };
+    expect(await cancelBooking(staff, { bookingId: id }, noMail)).toEqual({ refunded: true });
+    expect((await refundRow(id)).refund_status).toBe('refunded');
   });
 
   it('never refunds twice when Stripe refunded but recording it failed', async () => {
@@ -672,6 +693,7 @@ describe('cancel-booking (staff)', () => {
     expect(stripe.status.get(pi)).toBe('canceled');
     expect(await refundRow(result.bookingId)).toMatchObject({ status: 'cancelled', refund_status: null });
     expect(stripe.staffRefunds.size).toBe(0);
+    expect(cancellationEmails).toEqual([]);
   });
 
   it('only staff and admins can cancel', async () => {
@@ -746,8 +768,25 @@ describe('confirmation email', () => {
   });
 
   it('escapes customer-provided text in the HTML', () => {
-    const email = confirmationEmail({ ...base, locale: 'en', contactName: '<script>x</script>' });
-    expect(email.html).not.toContain('<script>');
-    expect(email.html).toContain('&lt;script&gt;');
+    for (const template of [confirmationEmail, cancellationEmail]) {
+      const email = template({ ...base, locale: 'en', contactName: '<script>x</script>' });
+      expect(email.html).not.toContain('<script>');
+      expect(email.html).toContain('&lt;script&gt;');
+    }
+  });
+
+  it('the cancellation email states the full refund, in the booking locale', () => {
+    const fr = cancellationEmail({ ...base, locale: 'fr' });
+    expect(fr.subject).toBe('Votre réservation GoFleet GF-PAR-24817 est annulée');
+    const frText = fr.text.replace(/[\u202f\u00a0]/g, ' ');
+    expect(frText).toContain('intégralement remboursé 816,00 €');
+    expect(frText).toContain('Remboursé: 816,00 €');
+    expect(fr.text).toContain('ven. 11 déc., 10:00');
+    expect(fr.html).toContain('lang="fr-FR"');
+
+    const en = cancellationEmail({ ...base, locale: 'en', currency: 'GBP', total: 700_00, timezone: 'Europe/London' });
+    expect(en.subject).toBe('Your GoFleet booking GF-PAR-24817 is cancelled');
+    expect(en.text).toContain('we have refunded £700.00 in full');
+    expect(en.text).toContain('View your booking: https://gofleet.example/fr/booking/GF-PAR-24817');
   });
 });

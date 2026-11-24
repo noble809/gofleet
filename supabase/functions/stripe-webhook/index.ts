@@ -7,8 +7,8 @@
  * Events: payment_intent.succeeded, payment_intent.payment_failed, payment_intent.canceled
  */
 import Stripe from 'npm:stripe@23';
-import type { BookingStatus, Currency, Lang, PickupType } from '../_shared/domain.ts';
-import { confirmationEmail } from '../_shared/email.ts';
+import type { BookingStatus, Currency } from '../_shared/domain.ts';
+import { sendBookingEmail } from '../_shared/mail.ts';
 import { adminClient, env, json, stripeClient } from '../_shared/runtime.ts';
 import { handleStripeEvent, type StripeEventLike, type WebhookDeps } from '../_shared/webhook.ts';
 
@@ -16,53 +16,6 @@ const db = adminClient();
 const stripe = stripeClient();
 const cryptoProvider = Stripe.createSubtleCryptoProvider();
 const webhookSecret = env('STRIPE_WEBHOOK_SECRET');
-
-async function sendConfirmationEmail(bookingId: string) {
-  const apiKey = Deno.env.get('RESEND_API_KEY');
-  if (!apiKey) return; // Email is optional in local/demo setups.
-
-  const { data: b, error } = await db
-    .from('bookings')
-    .select(
-      'reference, contact_name, contact_email, locale, period, pickup_type, delivery_address, total_price, currency, cars(make, model), branches(name, timezone)',
-    )
-    .eq('id', bookingId)
-    .single();
-  if (error) throw error;
-
-  const [from, to] = String(b.period).replace(/[[)"]/g, '').split(',');
-  const car = b.cars as unknown as { make: string; model: string };
-  const branch = b.branches as unknown as { name: string; timezone: string };
-  const site = Deno.env.get('SITE_URL') ?? 'http://localhost:5173';
-  const email = confirmationEmail({
-    locale: b.locale as Lang,
-    reference: b.reference,
-    contactName: b.contact_name,
-    carName: `${car.make} ${car.model}`,
-    branchName: branch.name,
-    timezone: branch.timezone,
-    pickupAt: new Date(from!),
-    returnAt: new Date(to!),
-    pickupType: b.pickup_type as PickupType,
-    deliveryAddress: b.delivery_address,
-    total: b.total_price,
-    currency: b.currency as Currency,
-    manageUrl: `${site}/${b.locale}/booking/${b.reference}`,
-  });
-
-  const response = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      from: Deno.env.get('EMAIL_FROM') ?? 'GoFleet <onboarding@resend.dev>',
-      to: [b.contact_email],
-      subject: email.subject,
-      html: email.html,
-      text: email.text,
-    }),
-  });
-  if (!response.ok) throw new Error(`Resend ${response.status}: ${await response.text()}`);
-}
 
 const deps: WebhookDeps = {
   async isProcessed(eventId) {
@@ -124,7 +77,7 @@ const deps: WebhookDeps = {
     );
   },
 
-  onConfirmed: sendConfirmationEmail,
+  onConfirmed: (bookingId) => sendBookingEmail(db, bookingId, 'confirmation'),
 };
 
 Deno.serve(async (req) => {
