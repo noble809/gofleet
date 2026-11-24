@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resources } from './index';
+import { EN_ONLY_NAMESPACES, resources } from './index';
 
 type Tree = { [key: string]: string | Tree };
 
@@ -19,7 +19,9 @@ function lookup(tree: Tree, path: string): string {
 }
 
 describe('translations', () => {
-  const namespaces = Object.keys(resources.en) as Array<keyof typeof resources.en>;
+  const namespaces = (Object.keys(resources.en) as Array<keyof typeof resources.en>).filter(
+    (ns): ns is keyof typeof resources.fr => !(EN_ONLY_NAMESPACES as readonly string[]).includes(ns),
+  );
 
   it.each(namespaces)('%s: EN and FR have exactly the same keys', (ns) => {
     expect(keys(resources.fr[ns] as Tree).sort()).toEqual(keys(resources.en[ns] as Tree).sort());
@@ -31,6 +33,10 @@ describe('translations', () => {
       const fr = lookup(resources.fr[ns] as Tree, key);
       expect(placeholders(fr), `${ns}:${key}`).toEqual(placeholders(en));
     }
+  });
+
+  it('admin is English only', () => {
+    expect(Object.keys(resources.fr)).not.toContain('admin');
   });
 
   it('has no empty strings', () => {

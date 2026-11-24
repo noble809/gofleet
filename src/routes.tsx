@@ -8,16 +8,38 @@ import { detectLang } from '@/lib/locale';
 
 /**
  * Customer routes live under /en/… and /fr/… (PROJECT.md §9).
- * Next: the English-only /admin/*.
  */
+const admin = (load: () => Promise<{ default?: never } & Record<string, unknown>>, name: string) => async () => ({
+  Component: (await load())[name] as React.ComponentType,
+});
+
+/** Shown while the first page's code loads (lazy routes), instead of nothing. */
+const loading = <div className="min-h-dvh bg-page" aria-busy="true" />;
+
 export const router = createBrowserRouter([
   {
     path: '/',
     element: <Navigate to={`/${detectLang(typeof navigator === 'undefined' ? [] : navigator.languages)}`} replace />,
   },
+  // Staff and admin area, English only (PROJECT.md §7). Loads on demand.
+  {
+    path: '/admin',
+    hydrateFallbackElement: loading,
+    lazy: admin(() => import('@/features/admin/AdminLayout'), 'AdminLayout'),
+    children: [
+      { index: true, lazy: admin(() => import('@/features/admin/DashboardPage'), 'DashboardPage') },
+      { path: 'bookings', lazy: admin(() => import('@/features/admin/BookingsPage'), 'BookingsPage') },
+      { path: 'bookings/:ref', lazy: admin(() => import('@/features/admin/BookingDetailPage'), 'BookingDetailPage') },
+      { path: 'fleet', lazy: admin(() => import('@/features/admin/FleetPage'), 'FleetPage') },
+      { path: 'availability', lazy: admin(() => import('@/features/admin/AvailabilityPage'), 'AvailabilityPage') },
+      { path: 'settings', lazy: admin(() => import('@/features/admin/SettingsPage'), 'SettingsPage') },
+      { path: '*', element: <NotFoundPage standalone /> },
+    ],
+  },
   {
     path: '/:lang',
     element: <LocaleLayout />,
+    hydrateFallbackElement: loading,
     children: [
       { index: true, element: <HomePage /> },
       { path: 'fleet', element: <FleetPage /> },

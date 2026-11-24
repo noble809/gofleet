@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useEffectEvent, useState } from 'react';
 
 export type AsyncState<T> =
-  | { status: 'loading'; data?: undefined; error?: undefined }
-  | { status: 'success'; data: T; error?: undefined }
-  | { status: 'error'; data?: undefined; error: Error };
+  /** `stale`: the previous result, shown while a new key or a reload loads. */
+  | { status: 'loading'; data?: undefined; error?: undefined; stale?: T }
+  | { status: 'success'; data: T; error?: undefined; stale?: undefined }
+  | { status: 'error'; data?: undefined; error: Error; stale?: undefined };
 
 interface Settled<T> {
   key: string;
@@ -37,7 +38,7 @@ export function useAsync<T>(key: string | null, load: () => Promise<T>): AsyncSt
 
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
-  if (!settled || settled.key !== runKey) return { status: 'loading', reload };
+  if (!settled || settled.key !== runKey) return { status: 'loading', stale: settled?.data, reload };
   if (settled.error) return { status: 'error', error: settled.error, reload };
   return { status: 'success', data: settled.data as T, reload };
 }

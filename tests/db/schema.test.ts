@@ -450,6 +450,22 @@ describe('RLS: who sees what', () => {
     await step('picked_up'); // allowed (rolled back by `as`)
   });
 
+  it('staff cancel a booking with a reason (as the admin does); customers cannot', async () => {
+    const booking = await hold(holdPayload(customerA));
+    await confirm(booking.id);
+    const cancel = (sub: string) =>
+      as(db, { role: 'authenticated', sub }, async (tx) => {
+        const r = await tx.query<{ status: string; cancelled_reason: string }>(
+          `update public.bookings set status = 'cancelled', cancelled_reason = 'staff' where id = $1 returning status, cancelled_reason`,
+          [booking.id],
+        );
+        return r.rows;
+      });
+
+    expect(await cancel(staff)).toEqual([{ status: 'cancelled', cancelled_reason: 'staff' }]);
+    expect(await cancel(customerA)).toEqual([]); // RLS: a customer's update matches no rows, even on their own booking
+  });
+
   it('records who checked a licence', async () => {
     const booking = await hold(holdPayload(customerA));
     const row = await as(db, { role: 'authenticated', sub: staff }, async (tx) => {
@@ -524,5 +540,22 @@ describe('licence photos (private storage)', () => {
     expect(await visible({ role: 'authenticated', sub: staff })).toBe(1);
     expect(await visible({ role: 'authenticated', sub: customerB })).toBe(0);
     expect(await visible({ role: 'anon' })).toBe(0);
+  });
+});
+
+describe('status rules in the browser match the database', () => {
+  it('transitionAllowed() agrees with booking_transition_allowed() for every combination', async () => {
+    const { transitionAllowed, ALL_STATUSES } = await import('../../src/lib/bookingStatus.ts');
+    for (const from of ALL_STATUSES) {
+      for (const to of ALL_STATUSES) {
+        for (const pickup of ['branch', 'delivery'] as const) {
+          const { rows } = await db.query<{ ok: boolean }>(
+            `select public.booking_transition_allowed($1::public.booking_status, $2::public.booking_status, $3::public.pickup_type) as ok`,
+            [from, to, pickup],
+          );
+          expect(transitionAllowed(from, to, pickup), `${from} → ${to} (${pickup})`).toBe(rows[0]!.ok);
+        }
+      }
+    }
   });
 });

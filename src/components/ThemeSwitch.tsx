@@ -9,8 +9,14 @@ const OPTIONS: Array<{ value: ThemeChoice; Icon: typeof Sun }> = [
   { value: 'system', Icon: Monitor },
 ];
 
-/** Light / Dark / System. Sits on dark surfaces (footer, account menu). */
-export function ThemeSwitch({ className = '' }: { className?: string }) {
+interface ThemeSwitchProps {
+  className?: string;
+  /** Icons only (labels stay for screen readers and as tooltips), for narrow places like the admin sidebar. */
+  compact?: boolean;
+}
+
+/** Light / Dark / System. Sits on dark surfaces (footer, account menu, admin sidebar). */
+export function ThemeSwitch({ className = '', compact = false }: ThemeSwitchProps) {
   const { t } = useTranslation();
   const choice = useThemeChoice();
   const name = useId();
@@ -21,7 +27,8 @@ export function ThemeSwitch({ className = '' }: { className?: string }) {
       {OPTIONS.map(({ value, Icon }) => (
         <label
           key={value}
-          className={`relative inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-pill px-3 text-body-s-medium has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus ${
+          title={compact ? t(`theme.${value}`) : undefined}
+          className={`relative inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-pill text-body-s-medium ${compact ? 'size-11 justify-center' : 'px-3'} has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus ${
             choice === value ? 'bg-inverse-raised text-fg-inverse' : 'text-fg-inverse-secondary hover:text-fg-inverse'
           }`}
         >
@@ -34,7 +41,7 @@ export function ThemeSwitch({ className = '' }: { className?: string }) {
             className="sr-only"
           />
           <Icon aria-hidden className="size-4" strokeWidth={1.75} />
-          {t(`theme.${value}`)}
+          <span className={compact ? 'sr-only' : undefined}>{t(`theme.${value}`)}</span>
         </label>
       ))}
     </fieldset>
