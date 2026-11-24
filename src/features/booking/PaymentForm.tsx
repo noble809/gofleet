@@ -53,8 +53,22 @@ export function PaymentForm({ checkout, nowMs }: PaymentFormProps) {
       confirmParams: { return_url: `${window.location.origin}${confirmationPath}` },
     });
     if (error) {
-      // Card and validation messages come localised from Stripe; others get ours.
-      setFailure(error.type === 'card_error' || error.type === 'validation_error' ? (error.message ?? t('payment.failed')) : t('payment.failed'));
+      const intentStatus = error.code === 'payment_intent_unexpected_state' ? error.payment_intent?.status : undefined;
+      if (intentStatus === 'succeeded' || intentStatus === 'processing') {
+        // Already paid (another tab, a double submit): the confirmation page waits for the webhook.
+        clearDraft(car.id);
+        navigate(confirmationPath);
+        return;
+      }
+      // Cancelled by release-holds: the hold ran out. Card and validation messages come
+      // localised from Stripe; others get ours.
+      setFailure(
+        intentStatus === 'canceled'
+          ? t('payment.expired')
+          : error.type === 'card_error' || error.type === 'validation_error'
+            ? (error.message ?? t('payment.failed'))
+            : t('payment.failed'),
+      );
       setBusy(false);
       return;
     }
