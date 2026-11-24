@@ -53,6 +53,7 @@ STRIPE_SECRET_KEY=sk_test_...
 STRIPE_WEBHOOK_SECRET=whsec_...      # printed by `stripe listen`
 RESEND_API_KEY=re_...                # optional: confirmation emails
 SITE_URL=http://localhost:5173
+CRON_SECRET=...                      # release-holds: any long random string (openssl rand -hex 32)
 
 # .env.local
 VITE_STRIPE_PUBLISHABLE_KEY=pk_test_...
@@ -78,6 +79,28 @@ How a booking gets paid (CLAUDE.md "Payment flow"):
 4. The webhook is idempotent (processed events are recorded, updates are conditional, refunds use
    idempotency keys). A payment that arrives after its hold expired, or for the wrong amount, is
    refunded instead of confirmed. Confirmation emails go out in the booking's language.
+5. **Expired holds are released every minute.** `pg_cron` runs `run_hold_release()`, which calls
+   the `release-holds` Edge Function through `pg_net`. For each expired hold it cancels the
+   PaymentIntent first (so a late payment can't start), then frees the car. A payment that went
+   through at the last second is left for the webhook to confirm, not refunded. Availability never
+   waits for this: an expired hold stops blocking at once.
+
+To let the job call the function, store its address and the same `CRON_SECRET` in Vault, once
+per database (Studio SQL editor; `supabase db reset` clears them):
+
+```sql
+-- Local (Docker Desktop). Hosted: 'https://<project-ref>.supabase.co/functions/v1',
+-- plus `supabase secrets set CRON_SECRET=...` for the function.
+select vault.create_secret('http://host.docker.internal:54321/functions/v1', 'gofleet_functions_url');
+select vault.create_secret('<your CRON_SECRET>', 'gofleet_cron_secret');
+
+-- Is it running?
+select status, return_message, start_time from cron.job_run_details order by start_time desc limit 5;
+```
+
+Without these secrets the job still runs, but frees the cars in the database only; a payment
+that arrives later is refunded by the webhook. Holds still open 15 minutes after expiry are
+always freed in the database, in case the function is down.
 
 ## Scripts
 
@@ -133,9 +156,9 @@ src/
   styles/         tokens.css — every colour, radius, shadow and text style; light + dark
 supabase/
   migrations/     schema (exclusion constraint, triggers, holds) · RLS · private licence bucket ·
-                  payments (processed Stripe events, own-hold release)
-  functions/      create-checkout/ · stripe-webhook/ (Deno entries, thin)
-    _shared/      checkout.ts · webhook.ts · email.ts (pure, tested in Node) + GENERATED copies
+                  payments (processed Stripe events, own-hold release) · accounts · hold release (pg_cron)
+  functions/      create-checkout/ · stripe-webhook/ · release-holds/ (Deno entries, thin)
+    _shared/      checkout.ts · webhook.ts · holds.ts · email.ts (pure, tested in Node) + GENERATED copies
                   of src/lib/{pricing,dates,format,locale}.ts and src/types
   seed.sql        GENERATED — 7 branches, 15 cars, category prices, extras
 tests/db/         PGlite harness + database tests
@@ -207,11 +230,15 @@ database schema, RLS, storage policies, seed; pricing/format/date libraries.
 - Tables become cards on small screens; light and dark; e2e in demo mode (desktop + mobile) and
   through the real Supabase client against a mocked API (access guard, staff read-only).
 
+**Hold release** ✅ — every minute, expired holds have their PaymentIntent cancelled and the car
+freed (`release-holds`, scheduled with pg_cron; see Payments above). A last-second payment is
+confirmed rather than refunded.
+
 **Next**
-1. Release expired holds on a schedule (pg_cron) and cancel their PaymentIntents; today they're
-   released lazily and late payments are refunded.
-2. Refund automatically when staff cancel a paid booking (open question #6); today staff refund
+1. Refund automatically when staff cancel a paid booking (open question #6); today staff refund
    in the Stripe dashboard (test mode), and the cancel dialog says so.
+2. Cancel the PaymentIntent of a hold the customer replaces (back from the payment step to change
+   the booking); today it stays open in Stripe, unused.
 3. Customers and Branches screens (18–19): designed, but beyond PROJECT.md's v1 staff features.
 4. Real photos and the hero image (car art and hero backdrop are placeholders, DESIGN.md §8).
 
