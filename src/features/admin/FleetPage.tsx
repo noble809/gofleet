@@ -6,6 +6,7 @@ import { CarVisual } from '@/components/CarVisual';
 import { InlineStatus } from '@/components/InlineStatus';
 import { carName } from '@/lib/car';
 import { formatPrice } from '@/lib/format';
+import { carPhotos } from '@/lib/images';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
 import { useNow } from '@/lib/useNow';
 import type { AdminBooking, AdminCar, MaintenanceBlock } from '@/types/admin';
@@ -89,7 +90,7 @@ export function FleetPage() {
               const state = todayState(car, bookings.data ?? [], blocks.data ?? [], now);
               return (
                 <li key={car.id} className={`flex items-start gap-3 p-4 ${car.isActive ? '' : 'opacity-60'}`}>
-                  <CarVisual body={car.category} rounded="md" className="w-16 shrink-0" />
+                  <CarVisual body={car.category} photo={carPhotos(car.slug)[0]} rounded="md" className="w-16 shrink-0" />
                   <div className="flex min-w-0 flex-1 flex-col gap-1.5 text-body-s">
                     <div>
                       <p className="font-semibold text-fg">{carName(car)}</p>
@@ -141,7 +142,7 @@ export function FleetPage() {
                     <tr key={car.id} className={car.isActive ? '' : 'opacity-60'}>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
-                          <CarVisual body={car.category} rounded="md" className="w-20 shrink-0" />
+                          <CarVisual body={car.category} photo={carPhotos(car.slug)[0]} rounded="md" className="w-20 shrink-0" />
                           <div>
                             <p className="font-semibold text-fg">{carName(car)}</p>
                             <p className="text-caption text-fg-secondary">

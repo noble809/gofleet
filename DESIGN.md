@@ -203,6 +203,7 @@ Line icons in the Lucide style: 24 px grid, 1.75 px stroke, round caps and joins
   - landscape 16:9 crops;
   - at least 1440 px wide for the detail page.
 - The car detail gallery has placeholder thumbnails (Exterior, Interior, Boot, Dashboard, 360° view).
+- **In code:** drop `src/assets/cars/<car slug>.jpg` (main / exterior) and `src/assets/hero.jpg`; extra gallery views go in `src/assets/cars/<car slug>/interior.jpg`, `boot.jpg`, `dashboard.jpg`. `src/lib/images.ts` picks them up at build time. Photos stored on the car (`photos`) win; no file keeps the placeholder art. Once a car has photos, the gallery shows one thumbnail per photo (no placeholders, no 360° view). Home category tiles take `src/assets/categories/<suv|luxury|electric|van>.jpg`, the Delivery section `src/assets/delivery.jpg` and the 404 page `src/assets/not-found.jpg`. See `src/assets/cars/README.md` for the file names.
 
 ---
 

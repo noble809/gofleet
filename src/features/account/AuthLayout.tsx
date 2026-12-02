@@ -2,6 +2,7 @@ import { Check } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { InlineStatus } from '@/components/InlineStatus';
+import { heroPhoto } from '@/lib/images';
 import { isDemoMode } from '@/lib/supabase';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
 
@@ -14,7 +15,7 @@ interface AuthLayoutProps {
 
 /**
  * Sign in / sign up / password pages: the form on the left, an ink panel on the right
- * (screen 10). TODO(imagery): the hero photo goes in the panel (DESIGN.md §8).
+ * (screen 10). The panel shows the hero photo once src/assets/hero.jpg exists (lib/images.ts).
  */
 export function AuthLayout({ title, intro, metaTitle, children }: AuthLayoutProps) {
   const { t } = useTranslation('account');
@@ -32,7 +33,14 @@ export function AuthLayout({ title, intro, metaTitle, children }: AuthLayoutProp
           {children}
         </div>
         <aside className="relative isolate hidden flex-col justify-end gap-6 overflow-hidden bg-inverse p-14 text-fg-inverse lg:flex">
-          <div aria-hidden className="absolute inset-0 -z-10 bg-radial-[at_80%_20%] from-accent/30 via-inverse-raised/40 to-transparent to-70%" />
+          {heroPhoto ? (
+            <>
+              <img src={heroPhoto} alt="" className="absolute inset-0 -z-10 size-full object-cover" />
+              <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-hero-from to-hero-to" />
+            </>
+          ) : (
+            <div aria-hidden className="absolute inset-0 -z-10 bg-radial-[at_80%_20%] from-accent/30 via-inverse-raised/40 to-transparent to-70%" />
+          )}
           <h2 className="text-heading-l">{t('side.title')}</h2>
           <p className="text-body-l text-fg-inverse-secondary">{t('side.body')}</p>
           <ul className="flex flex-col gap-3 text-body-m">

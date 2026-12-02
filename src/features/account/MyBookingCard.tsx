@@ -6,6 +6,7 @@ import { StatusBadge } from '@/components/StatusBadge';
 import type { MyBooking } from '@/lib/api/account';
 import { carName } from '@/lib/car';
 import { formatDateTime, formatPrice } from '@/lib/format';
+import { carPhotos } from '@/lib/images';
 import { useLang } from '@/i18n/useLang';
 
 /** One booking in "My bookings". The whole card links to the booking page. */
@@ -20,7 +21,7 @@ export function MyBookingCard({ booking }: { booking: MyBooking }) {
 
   return (
     <article className="group relative grid grid-cols-[5.5rem_1fr] items-start gap-4 rounded-card border border-divider bg-surface p-4 transition-shadow hover:shadow-card sm:flex sm:items-center sm:p-5">
-      <CarVisual body={booking.car.category} rounded="md" className="w-full shrink-0 sm:w-40" />
+      <CarVisual body={booking.car.category} photo={carPhotos(booking.car.slug)[0]} rounded="md" className="w-full shrink-0 sm:w-40" />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="text-heading-s text-fg">

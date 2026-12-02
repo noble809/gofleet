@@ -15,16 +15,14 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { ButtonLink } from '@/components/ButtonLink';
-import { CarVisual } from '@/components/CarVisual';
 import { carName, localized } from '@/lib/car';
 import { formatNumber, formatPrice } from '@/lib/format';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
 import { useLang } from '@/i18n/useLang';
 import { useExtras } from '../booking/useExtras';
 import { BookingCard } from './BookingCard';
+import { CarGallery } from './CarGallery';
 import { useCarListing } from './useCarListing';
-
-const GALLERY = ['exterior', 'interior', 'boot', 'dashboard', 'view360'] as const;
 
 // The last spec stretches to fill its row, so the grid never shows an empty cell
 // (2 columns on mobile, 4 from tablet). Static class names for Tailwind.
@@ -114,24 +112,7 @@ export function CarDetailPage() {
 
       <div className="grid gap-12 lg:grid-cols-[1fr_400px]">
         <div className="flex min-w-0 flex-col gap-10">
-          <section aria-label={t('gallery.label')} className="flex flex-col gap-3">
-            <CarVisual
-              body={car.category}
-              photo={car.photos[0]}
-              rounded="lg"
-              alt={t('placeholderArt', { ns: 'common', name })}
-            />
-            {/* Placeholder thumbnails until each car has a photo set (DESIGN.md §8). */}
-            <ul className="grid grid-cols-5 gap-2 sm:gap-3">
-              {GALLERY.map((view) => (
-                <li key={view} className="flex flex-col gap-1.5">
-                  <CarVisual body={car.category} rounded="md" className="opacity-70" />
-                  <span className="text-center text-caption break-words text-fg-secondary">{t(`gallery.${view}`)}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="text-caption text-fg-tertiary">{t('gallery.comingSoon')}</p>
-          </section>
+          <CarGallery key={car.id} name={name} category={car.category} photos={car.photos} />
 
           <header className="flex flex-col gap-3">
             <p className="text-overline text-fg-accent">{t(`category.${car.category}`, { ns: 'common' })}</p>

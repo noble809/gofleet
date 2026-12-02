@@ -25,3 +25,10 @@ supabase/.temp
 !.vscode/extensions.json
 .idea
 *.log
+.env*
+.env*
+.env*
+.env*
+node_modules
+.env*
+node_modules

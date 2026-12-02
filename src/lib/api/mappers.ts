@@ -14,6 +14,7 @@ import type {
   Fuel,
   Transmission,
 } from '@/types/domain';
+import { carPhotos } from '../images';
 
 export interface BranchRow {
   id: string;
@@ -118,7 +119,7 @@ export function mapListing(row: ListingRow): CarListing {
     rangeKm: row.range_km,
     dailyPrice: row.daily_price,
     currency: row.currency,
-    photos: row.photos,
+    photos: carPhotos(row.slug, row.photos),
     descriptionEn: row.description_en,
     descriptionFr: row.description_fr,
     branch: {

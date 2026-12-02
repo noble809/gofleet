@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { ButtonLink } from '@/components/ButtonLink';
 import { CarVisual } from '@/components/CarVisual';
 import { Logo } from '@/components/Logo';
+import { notFoundPhoto } from '@/lib/images';
 import { useLang } from '@/i18n/useLang';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
 
@@ -17,7 +18,7 @@ export function NotFoundPage({ standalone = false }: NotFoundPageProps) {
 
   const body = (
     <section className="page-container flex flex-col items-center gap-8 py-24 text-center">
-      <CarVisual body="suv" className="w-full max-w-md" />
+      <CarVisual body="suv" photo={notFoundPhoto} className="w-full max-w-md" />
       <div className="flex max-w-lg flex-col gap-3">
         <h1 className="text-heading-l text-fg lg:text-display-l">{t('notFound.title')}</h1>
         <p className="text-body-l text-fg-secondary">{t('notFound.body')}</p>

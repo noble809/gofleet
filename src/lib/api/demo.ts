@@ -4,6 +4,7 @@
  */
 import type { Branch, CarListing, Country, Currency, Extra } from '@/types/domain';
 import { demoBranches, demoCars, demoCategoryPrices, demoExtras } from '../demo-data';
+import { carPhotos } from '../images';
 import type { ListingQuery } from './catalog';
 
 const branchById = new Map(demoBranches.map((b) => [b.id, b]));
@@ -13,6 +14,7 @@ const listings: CarListing[] = demoCars.map((car) => {
   const { dailyPriceOverride, ...rest } = car;
   return {
     ...rest,
+    photos: carPhotos(car.slug, car.photos),
     dailyPrice: dailyPriceOverride ?? demoCategoryPrices[branch.currency][car.category],
     currency: branch.currency,
     branch: {

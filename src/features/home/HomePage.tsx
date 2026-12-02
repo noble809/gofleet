@@ -6,6 +6,7 @@ import { ButtonLink } from '@/components/ButtonLink';
 import { CarCard } from '@/components/CarCard';
 import { CarVisual } from '@/components/CarVisual';
 import { formatPrice } from '@/lib/format';
+import { categoryPhoto, deliveryPhoto, heroPhoto } from '@/lib/images';
 import { LOCALES } from '@/lib/locale';
 import type { MapFocus } from '@/lib/map';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
@@ -45,9 +46,13 @@ export function HomePage() {
 
   return (
     <>
-      {/* Hero. TODO(imagery): the Figma hero photo goes under this overlay (DESIGN.md §8). */}
+      {/* Hero: drop the photo in as src/assets/hero.jpg (lib/images.ts, DESIGN.md §8); a gold glow until then. */}
       <section className="relative isolate overflow-hidden bg-inverse pt-32 pb-12 text-fg-inverse lg:pt-44 lg:pb-16">
-        <div aria-hidden className="absolute inset-0 -z-10 bg-radial-[at_85%_35%] from-accent/30 via-inverse-raised/40 to-transparent to-70%" />
+        {heroPhoto ? (
+          <img src={heroPhoto} alt="" className="absolute inset-0 -z-10 size-full object-cover" />
+        ) : (
+          <div aria-hidden className="absolute inset-0 -z-10 bg-radial-[at_85%_35%] from-accent/30 via-inverse-raised/40 to-transparent to-70%" />
+        )}
         <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-r from-hero-from to-hero-to" />
 
         <div className="page-container flex flex-col gap-10 lg:gap-14">
@@ -77,7 +82,7 @@ export function HomePage() {
                   to={`/${lang}/fleet?category=${category}`}
                   className="group flex h-full flex-col overflow-hidden rounded-card border border-divider bg-surface transition-shadow hover:shadow-card"
                 >
-                  <CarVisual body={category} rounded="none" />
+                  <CarVisual body={category} photo={categoryPhoto(category)} rounded="none" />
                   <div className="flex flex-1 flex-col gap-2 p-6">
                     <h3 className="text-heading-m text-fg">{label}</h3>
                     <p className="text-body-s text-fg-secondary">{t(`categories.${category}`)}</p>
@@ -164,7 +169,7 @@ export function HomePage() {
               {t('delivery.cta')}
             </ButtonLink>
           </div>
-          <CarVisual body="van" className="opacity-95" />
+          <CarVisual body="van" photo={deliveryPhoto} className="opacity-95" />
         </div>
       </section>
 

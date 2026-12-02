@@ -7,7 +7,10 @@
     "boot": "Coffre",
     "dashboard": "Tableau de bord",
     "view360": "Vue 360°",
-    "comingSoon": "Photos à venir"
+    "comingSoon": "Photos à venir",
+    "photo": "Photo {{n}}",
+    "alt": "{{name}} — {{view}}",
+    "choose": "Choisir une photo"
   },
   "branchLine": "Retrait à {{branch}} ou livraison",
   "specs": {

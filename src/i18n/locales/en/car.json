@@ -7,7 +7,10 @@
     "boot": "Boot",
     "dashboard": "Dashboard",
     "view360": "360° view",
-    "comingSoon": "Photos coming soon"
+    "comingSoon": "Photos coming soon",
+    "photo": "Photo {{n}}",
+    "alt": "{{name}} — {{view}}",
+    "choose": "Choose a photo"
   },
   "branchLine": "Collect at {{branch}} or have it delivered",
   "specs": {
